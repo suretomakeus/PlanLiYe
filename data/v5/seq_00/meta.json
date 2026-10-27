@@ -1,0 +1,44 @@
+{
+  "res": [
+    320,
+    240
+  ],
+  "fov": 60,
+  "f": 207.84609690826528,
+  "B": 0.06,
+  "thresh": 30,
+  "camL_pos": [
+    -0.03,
+    -0.6,
+    0.35
+  ],
+  "camR_pos": [
+    0.03,
+    -0.6,
+    0.35
+  ],
+  "forward": [
+    0.0,
+    0.8137334712067349,
+    -0.5812381937190965
+  ],
+  "right": [
+    1.0,
+    -0.0,
+    0.0
+  ],
+  "up": [
+    0.0,
+    0.5812381937190965,
+    0.8137334712067349
+  ],
+  "instrument": {
+    "obj": "/home/ly17727/projects/PlanLiYe/assets/instrument_needle_driver.obj",
+    "length_m": 0.1293,
+    "type": "dVRK_Large_Needle_Driver_420006"
+  },
+  "n_frames": 100,
+  "split": {
+    "seq_00": "val"
+  }
+}

@@ -6,21 +6,38 @@
 
 ## 一句话状态
 
-v4（50 帧，平行双目，单盒子 0.02×0.02×0.15 m）上：
-**位置 0.78 cm / 长轴方向 0.97°（max 4.88°）**，已到测量噪声底。
-下一阶段不是刷精度，而是**退化鲁棒性**（见「下一步」）。
+**B1 几何基线已完成并达标**，两套数据：
 
-## 已验证数字（`python reconstruct_6dof.py` 实跑输出）
+- **v5 真实器械（主基线）**：位置 0.19 cm / 长轴 1.01°（median 0.18 cm / 0.79°），600 帧全有效，成功@2cm&5° 99.8%
+- **v4 方块（回归测试集）**：位置 0.78 cm / 长轴 0.97°——每次改代码先跑它，数字变了就是 bug
 
-| 环节 | 长轴（全部 50 帧） | 长轴（稳定帧 25） | 位置 |
-|---|---|---|---|
-| 原始（一阶法） | **0.97° / max 4.88°** | **0.72°** | **0.78 cm**（max 1.16） |
-| 精化（端点重投影） | 4.39° / max 7.27° | 5.24° | 0.85 cm |
-| 平滑（KF + α=0.5） | 4.58° / max 9.02° | 5.4° | 0.85 cm |
-| 8 角点盒子矩匹配（离线，未入库） | **0.72° / max 3.69°** | — | **0.25 cm** |
+下一阶段：W2 退化鲁棒性台架 + 精化可观测性实验（go/no-go），之后进入 B2。
+
+## 已验证数字
+
+### v5 真实器械 · B1（主基线，`python evaluate_baseline.py`）
+
+| 指标 | 值 |
+|---|---|
+| 数据 | 6 序列 × 100 帧，dVRK Large Needle Driver，600/600 帧有效 |
+| 位置 | mean **0.19 cm** / median 0.18 / P95 0.36 / max 0.50 |
+| 长轴 | mean **1.01°** / median 0.79 / P95 2.63 / max 5.22 |
+| 成功率 | @≤2cm&≤5° **99.8%**；@≤1.5cm&≤5° **99.8%** |
+| ATE / 单帧 | 0.21 cm / 26.8 ms |
+
+产物：`outputs/b1_v5_frames.csv`、`b1_v5_summary.json`、`b1_v5_error_hist.png`、`b1_v5_error_trace.png`
+
+### v4 方块 · 回归测试集（`python reconstruct_6dof.py`）
+
+| 环节 | 长轴（50 帧） | 位置 |
+|---|---|---|
+| 原始（一阶法） | **0.97° / max 4.88°** | **0.78 cm**（max 1.16） |
+| 精化（端点重投影） | 4.39° | 0.85 cm |
+| 平滑（KF + α=0.5） | 4.58° | 0.85 cm |
+| 8 角点盒子矩匹配（离线验证） | 0.72° | 0.25 cm |
 
 - `corr(角度误差, -ln conf) = -0.54`（旧版 +0.89 是标签 bug 造出的假信号）
-- 位置误差成分：**+7.6 mm 系统性 z 偏差**（std 仅 2.0 mm）——质心≠几何中心；模型拟合后降到 2.5 mm
+- v4 的位置误差是 **+7.6 mm 系统性 z 偏差**（std 2.0 mm）；v5 细杆没有这个偏置，所以降到 0.19 cm
 - conf ∈ [27.7, 45.8]，中位数 38.2 → 旧阈值 `conf>=20` 命中全部帧
 - 视差 d ≈ 29 px，深度 Z ≈ 0.42–0.45 m
 - v3 位置基线：1.1 cm（含 1–2 cm 的 z 系统偏移，质心偏置）
@@ -50,27 +67,31 @@ v4（50 帧，平行双目，单盒子 0.02×0.02×0.15 m）上：
 ## 下一步（按序）
 
 - [x] **P0 修评估**：quat wxyz / `p_raw` 打印 / refine 不崩 / `stable` 用中位数
-- [ ] **P0.5 需求冻结**：与老师确认场景与 5 mm/5°/30 fps（`notes/requirements_4.2.md` §7）——数据规格和方法都由它推
-- [ ] **P1a 降级算子**：`experiments/degrade.py`（遮挡 / 噪声 / 模糊 / 降采样 / 内参扰动，作用在渲染图上）
-- [ ] **P1b 网格化**：程序化器械网格（trimesh：轴杆 φ0.01×0.15 + 手柄）→ Genesis `morphs.Mesh`
-- [ ] **P1c 网格拟合**：`experiments/pose_mesh.py`（距离变换 + Huber chamfer + 多 roll 初始化），目标 ≈0.2 cm / 0.7°
-- [ ] **P1d 尺度自校准**：f 进优化变量，用已知长度 L 打破尺度简并 → f±20% 下位置不崩
-- [ ] **P2 台架**：`experiments/benchmark_robust.py`，条件 × 方法 × 3 seed，出成功率/悬崖点曲线
-- [ ] **P3 数据扩容**：500 帧 × 3 seed；v5 双器械 + 真实遮挡（场景内放遮挡物）
-- [ ] **P4 开源对比**：FoundationPose / Gen6D（RGB + 双目三角化伪深度），方法对比表
+- [x] **B1 正式基线**：真实器械 v5，6×100 帧，0.19cm / 1.01°，成功 99.8%
+- [ ] **W2 退化台架**：`experiments/degrade.py`（遮挡/噪声/模糊/降采样/内参扰动，作用在渲染图上）+ `benchmark_robust.py`
+- [ ] **W2 可观测性实验（go/no-go）**：给真值位姿加已知扰动，看几何精化能恢复多少 → 决定 M 走哪种实现
+- [ ] **W3 B2 选型 benchmark**：3 个候选（SAM-6D / FoundationPose / SamPose 或 Gen6D），测能否装 + CPU 延迟 + 输入要求
+- [ ] **W4–5 B2 集成**：8 视角参考图 + v5 推理 + Colab 微调
+- [ ] **W6–7 M 精化 + 四方法对比**：B1/B2/M/B3 同表，含鲁棒性曲线
+- [ ] **W8 真实数据**：实验室双目采集 + 近似标定 + 迁移 + 域差量化
+- [ ] **W9 离线 demo**：双目视频 → 轨迹 + 误差曲线
+- [ ] **W10 报告**
 
 ## 文件地图
 
 | 文件 | 作用 | 状态 |
 |---|---|---|
-| `data/v1 … v4/` | 数据集（v4 = 当前主力：50 帧位置+姿态；v3 = 位置） | ✅ |
-| `experiments/collect/collect_data_v4.py` | 采集（位置+姿态游走，平行双目） | ✅ |
-| `experiments/reconstruct/reconstruct_6dof.py` | 一阶法 + 精化 + 加权 + 平滑 + 评估 | ✅ P0 已修 |
-| `experiments/reconstruct/reconstruct_orientation.py` | 朝向一阶法 | ✅ P0 已修 |
-| `experiments/reconstruct/trajectory_reconstruct.py` | 位置一阶法（v3 验证 1.1 cm） | ✅ |
-| `experiments/legacy/` | 早期验证脚本（hello_genesis / stereo_* / project_check） | 存档 |
-| `experiments/outputs/` | 图件产物（eval_6dof.png、trajectory_3d.png 等） | — |
-| `experiments/{collect,reconstruct}/` 下待建 | `pose_mesh.py` `degrade.py` `benchmark_robust.py` | ⬜ P1/P2 |
+| `assets/instrument_needle_driver.obj` | dVRK Large Needle Driver 装配网格（远端 0.12m + 钳口，20k 面） | ✅ |
+| `data/v5/seq_00..05/` | **主数据集**：真实器械，6×100 帧，带 split 标记 | ✅ |
+| `data/v1 … v4/` | 历史数据集（v4 方块 = 回归测试集） | ✅ |
+| `experiments/collect/prepare_mesh.py` | CAD 装配 / 减面 / 导出物体坐标系 | ✅ |
+| `experiments/collect/collect_data_v5.py` | 真实器械双目采集（平滑轨迹） | ✅ |
+| `experiments/collect/collect_data_v4.py` | 方块采集（回归集） | ✅ |
+| `experiments/reconstruct/evaluate_baseline.py` | B1 正式评估（位置/长轴/成功率/ATE/耗时） | ✅ |
+| `experiments/reconstruct/reconstruct_6dof.py` | 一阶法 + 精化 + 加权 + 平滑（v4 回归） | ✅ |
+| `experiments/reconstruct/check_v4.sh` | v4 回归一键检查 | ✅ |
+| `experiments/legacy/` | 早期验证脚本 | 存档 |
+| `experiments/outputs/` | 图件与 CSV 产物 | — |
 
 ## 坑（踩过才有的）
 
@@ -82,3 +103,5 @@ v4（50 帧，平行双目，单盒子 0.02×0.02×0.15 m）上：
 6. 朝向用 abs(dot) 比较（PCA 轴无头尾）；位置用 cm、朝向用度
 7. 均匀方块的 roll 与头尾不可恢复，评估口径是「长轴」，报告必须声明
 8. 增益只能来自独立新信息；同一批测量换个顺序再用是恒等变换，增益为零
+9. **dVRK instrument-cad 的 OBJ 是 6 个分离连杆**（main_insert / roll / pitch / yaw / 两个 gripper），各自独立坐标系且仓库里没有 URDF 变换；当前 `prepare_mesh.py` 是**近似装配**（远端 0.12m 轴杆 + 钳口），完整 URDF 装配待补
+10. 20k 面网格在 OSMesa 下单帧约 90 ms/相机（方块约 1 ms）；细杆轮廓仅 ~216 像素，分割阈值比方块更敏感
