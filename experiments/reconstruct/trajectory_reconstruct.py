@@ -6,7 +6,8 @@ import numpy as np, json, os, glob
 from PIL import Image
 from scipy import ndimage
 
-base = os.path.expanduser("~/projects/PlanLiYe/experiments/dataset_v3")
+base = os.path.expanduser("~/projects/PlanLiYe/data/v3")
+OUT  = os.path.expanduser("~/projects/PlanLiYe/experiments/outputs")
 meta = json.load(open(f"{base}/meta.json"))
 
 f, B = meta["f"], meta["B"]
@@ -79,5 +80,5 @@ ax.plot3D(*E.T, "r--", lw=1.5, label="estimated")
 ax.scatter(*T[0], c="g"); ax.scatter(*E[0], c="r")
 ax.set_xlabel("x"); ax.set_ylabel("y"); ax.set_zlabel("z")
 ax.legend()
-fig.savefig(f"{base}/trajectory_3d.png", dpi=120)
-print(f"已保存 {base}/trajectory_3d.png")
+fig.savefig(f"{OUT}/trajectory_3d.png", dpi=120)
+print(f"已保存 {OUT}/trajectory_3d.png")

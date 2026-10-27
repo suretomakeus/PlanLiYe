@@ -7,7 +7,7 @@ import numpy as np, json, os, glob
 from PIL import Image
 from scipy import ndimage
 
-base = os.path.expanduser("~/projects/PlanLiYe/experiments/dataset_v4")
+base = os.path.expanduser("~/projects/PlanLiYe/data/v4")
 meta = json.load(open(f"{base}/meta.json"))
 
 f, B = meta["f"], meta["B"]

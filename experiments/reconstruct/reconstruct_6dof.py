@@ -2,14 +2,15 @@
 reconstruct_6dof.py — 6DoF 基线 · 全改进版
 ① 模型化重投影精化（去质心系统偏差）  ② 置信度加权（退化降权）
 ③ 时序平滑（位置卡尔曼 + 方向一阶）  ④ 条件化评估
-数据: dataset_v4（平行双目、单盒子、50 帧）
+数据: data/v4（平行双目、单盒子、50 帧）
 """
 import numpy as np, json, os, glob
 from PIL import Image
 from scipy import ndimage
 from scipy.optimize import least_squares
 
-base = os.path.expanduser("~/projects/PlanLiYe/experiments/dataset_v4")
+base = os.path.expanduser("~/projects/PlanLiYe/data/v4")
+OUT  = os.path.expanduser("~/projects/PlanLiYe/experiments/outputs")
 meta = json.load(open(f"{base}/meta.json"))
 
 f, B = meta["f"], meta["B"]
@@ -239,5 +240,5 @@ ax[1].set_xscale("log"); ax[1].set_xlabel("PCA confidence (eig ratio, log)")
 ax[1].set_ylabel("axis angle error (deg)")
 ax[1].set_title("error vs pose condition"); ax[1].grid(alpha=.3)
 fig.tight_layout()
-fig.savefig(f"{base}/eval_6dof.png", dpi=120)
-print(f"已保存 {base}/eval_6dof.png")
+fig.savefig(f"{OUT}/eval_6dof.png", dpi=120)
+print(f"已保存 {OUT}/eval_6dof.png")

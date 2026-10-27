@@ -44,7 +44,7 @@ cam_right = scene.add_camera(
 )
 scene.build()
 
-out_dir = os.path.expanduser("~/projects/PlanLiYe/experiments/dataset_v3")
+out_dir = os.path.expanduser("~/projects/PlanLiYe/data/v3")
 os.makedirs(f"{out_dir}/left", exist_ok=True)
 os.makedirs(f"{out_dir}/right", exist_ok=True)
 

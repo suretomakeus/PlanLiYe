@@ -63,12 +63,14 @@ v4（50 帧，平行双目，单盒子 0.02×0.02×0.15 m）上：
 
 | 文件 | 作用 | 状态 |
 |---|---|---|
-| experiments/collect_data_v4.py | 采集（位置+姿态游走，平行双目） | ✅ |
-| experiments/reconstruct_6dof.py | 一阶法 + 精化 + 加权 + 平滑 + 评估 | ✅ P0 已修 |
-| experiments/reconstruct_orientation.py | 朝向一阶法 | ✅ P0 已修 |
-| experiments/trajectory_reconstruct.py | 位置一阶法（v3 验证 1.1 cm） | ✅ |
-| experiments/dataset_v4/ | 50 帧 + meta.json + bg + eval_6dof.png | ✅ |
-| experiments/pose_mesh.py `degrade.py` `benchmark_robust.py` | P1/P2 待建 | ⬜ |
+| `data/v1 … v4/` | 数据集（v4 = 当前主力：50 帧位置+姿态；v3 = 位置） | ✅ |
+| `experiments/collect/collect_data_v4.py` | 采集（位置+姿态游走，平行双目） | ✅ |
+| `experiments/reconstruct/reconstruct_6dof.py` | 一阶法 + 精化 + 加权 + 平滑 + 评估 | ✅ P0 已修 |
+| `experiments/reconstruct/reconstruct_orientation.py` | 朝向一阶法 | ✅ P0 已修 |
+| `experiments/reconstruct/trajectory_reconstruct.py` | 位置一阶法（v3 验证 1.1 cm） | ✅ |
+| `experiments/legacy/` | 早期验证脚本（hello_genesis / stereo_* / project_check） | 存档 |
+| `experiments/outputs/` | 图件产物（eval_6dof.png、trajectory_3d.png 等） | — |
+| `experiments/{collect,reconstruct}/` 下待建 | `pose_mesh.py` `degrade.py` `benchmark_robust.py` | ⬜ P1/P2 |
 
 ## 坑（踩过才有的）
 

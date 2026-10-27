@@ -3,13 +3,24 @@
 给接手本项目的 AI 助手。开工前按顺序读：
 
 1. `notes/STATUS.md` —— 当前进度（唯一真相源：已验证数字 / 待办 / 坑）
-2. `notes/setup.md` —— 环境搭建 + 按日期的实现日志（历史，也是项目记录）
-3. `experiment.text` —— 项目计划/笔记（若为空说明还没写）
+2. `notes/requirements_4.2.md` —— 需求与误差预算（方法/数据的推导依据）
+3. `notes/setup.md` —— 环境搭建 + 按日期的实现日志（历史，也是项目记录）
+
+## 目录结构
+
+```
+data/v1 … v4/        数据集（v4 为主力）
+experiments/collect/      采集脚本（Genesis 渲染 + 真值）
+experiments/reconstruct/  重建 / 评估脚本
+experiments/legacy/       早期验证脚本（存档）
+experiments/outputs/      图件产物
+notes/                    文档
+```
 
 ## 硬规则
 
 - Python 一律在 WSL 内跑，PowerShell 里 conda 会炸：
-  `wsl -d Ubuntu-26.04 -- bash -lc "source ~/miniconda3/etc/profile.d/conda.sh && conda activate genesis && cd ~/projects/PlanLiYe/experiments && python xxx.py"`
+  `wsl -d Ubuntu-26.04 -- bash -lc "source ~/miniconda3/etc/profile.d/conda.sh && conda activate genesis && cd ~/projects/PlanLiYe/experiments/reconstruct && python xxx.py"`
 - 移植已验证代码 = **复制粘贴**，禁止凭记忆重写（2026-10-27 的 bug 就是这么来的）
 - 未实际运行验证的结论不得写成「成功」；一律标注 已验证 / 推测 / 待验证
 - 改动 `experiments/dataset_*/` 或删除文件前，先说明风险并等确认
