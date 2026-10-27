@@ -30,4 +30,10 @@ notes/                    文档
 
 - 小步推进，每步交代：为什么 / 改了什么 / 怎么验证
 - 用户容易陷入规划循环：非主线想法记进 STATUS.md 的「待办」，不展开
-- 每轮收尾：在 `notes/setup.md` 追加一节日志（日期 + 实现 + 实测 + 结论，照现有格式）→ 更新 `notes/STATUS.md` → `git add -A && git commit -m "..."`
+
+## 里程碑收尾（四件套，少一件不算完成）
+
+1. `notes/setup.md` 追加当日节：日期 + 实现 + 实测 + 结论 + 坑
+2. `notes/STATUS.md` 更新：已验证数字 / 待办勾选 / 文件地图
+3. `git add -A && git commit` + `git tag -a v0.x-<里程碑>`
+4. 回归：跑 `experiments/reconstruct/check_v4.sh`，v4 数字必须仍是 0.78cm / 0.97°

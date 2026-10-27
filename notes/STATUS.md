@@ -1,6 +1,7 @@
 # STATUS —— 4.2 双目 6DoF 位姿重建
 
 > 最后更新：2026-10-27 ｜ 本文件是唯一进度真相源，每轮 session 收尾更新
+> 原理讲解（面向新手，图文 + 交互）：`docs/explainer.html`
 > 需求与误差预算见 `notes/requirements_4.2.md`（场景 / 指标 / 数据规格都从那里推）
 > 环境搭建与逐日实现日志见 `notes/setup.md`
 
@@ -81,6 +82,7 @@
 
 | 文件 | 作用 | 状态 |
 |---|---|---|
+| `docs/explainer.html` | 原理讲解（11 节 + 术语表 + 3 个交互滑块） | ✅ |
 | `assets/instrument_needle_driver.obj` | dVRK Large Needle Driver 装配网格（远端 0.12m + 钳口，20k 面） | ✅ |
 | `data/v5/seq_00..05/` | **主数据集**：真实器械，6×100 帧，带 split 标记 | ✅ |
 | `data/v1 … v4/` | 历史数据集（v4 方块 = 回归测试集） | ✅ |

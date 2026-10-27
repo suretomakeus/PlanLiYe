@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>双目 6DoF 位姿重建：从原理到当前进度</title>
+<style>
+  :root{
+    --fg:#16181d; --muted:#5b6472; --line:#e2e6ec; --accent:#0b5ec4;
+    --code:#f4f6f9; --warn:#fff6e5; --ok:#eaf6ee; --card:#fbfcfe;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#eef1f5;color:var(--fg);
+    font:16px/1.78 -apple-system,"Segoe UI","Noto Sans SC","PingFang SC",sans-serif;}
+  .wrap{max-width:940px;margin:0 auto;padding:40px 36px 100px;background:#fff;}
+  h1{font-size:29px;line-height:1.35;margin:0 0 8px;letter-spacing:.2px}
+  .sub{color:var(--muted);font-size:14px;margin:0 0 28px}
+  h2{font-size:22px;margin:52px 0 14px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+  h3{font-size:17px;margin:30px 0 10px}
+  p{margin:12px 0}
+  code{background:var(--code);padding:1px 5px;border-radius:4px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px}
+  pre{background:var(--code);padding:14px 16px;border-radius:8px;overflow-x:auto;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px;line-height:1.65}
+  table{border-collapse:collapse;width:100%;margin:16px 0;font-size:15px}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:#f7f9fb;font-weight:600}
+  .sym td:first-child{width:140px;font-family:ui-monospace,Menlo,monospace}
+  .lead{font-size:16.5px}
+  .box{border:1px solid var(--line);border-left:4px solid var(--accent);
+    background:var(--card);border-radius:8px;padding:14px 18px;margin:20px 0}
+  .box.ok{border-left-color:#2e9e5b;background:var(--ok)}
+  .box.warn{border-left-color:#d99022;background:var(--warn)}
+  .fig{margin:22px 0;text-align:center}
+  .fig img{max-width:100%;border:1px solid var(--line);border-radius:8px}
+  .fig figcaption{color:var(--muted);font-size:13.5px;margin-top:8px}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0}
+  .card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--card)}
+  .card h4{margin:0 0 8px;font-size:16px}
+  .card .role{font-size:12.5px;color:#fff;background:var(--accent);border-radius:20px;
+    padding:2px 10px;display:inline-block;margin-bottom:8px}
+  .card.g{background:#f6fbf7}.card.g .role{background:#2e9e5b}
+  .card.o{background:#fffaf2}.card.o .role{background:#c9821a}
+  .toc{font-size:14.5px;columns:2;column-gap:36px;margin:18px 0 0;padding-left:18px}
+  .toc a{color:var(--accent);text-decoration:none}
+  .toc li{margin:4px 0;break-inside:avoid}
+  .widget{border:1px solid var(--line);border-radius:10px;padding:16px 18px;
+    background:#fbfcfe;margin:20px 0}
+  .widget input[type=range]{width:100%;margin:10px 0 6px;accent-color:var(--accent)}
+  .readout{font-family:ui-monospace,Menlo,monospace;font-size:14.5px;line-height:1.9}
+  .readout b{color:var(--accent);font-size:16px}
+  .small{font-size:13.5px;color:var(--muted)}
+  .flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:20px 0;font-size:13.5px}
+  .flow .n{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px 11px}
+  .flow .a{color:var(--muted)}
+  .kv{font-family:ui-monospace,Menlo,monospace}
+  svg{max-width:100%;height:auto}
+  .cap{color:var(--muted);font-size:13px;text-align:center;margin-top:6px}
+  footer{margin-top:64px;border-top:1px solid var(--line);padding-top:16px;
+    color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>双目 6DoF 位姿重建：从原理到当前进度</h1>
+<p class="sub">PlanLiYe · B1 几何基线 · 2026-10-27 · 所有数字来自本仓库实跑</p>
+
+<div class="box ok">
+<b>一页速览</b><br>
+输入：一段双目视频（左右两台相机同时拍）+ 相机参数（焦距 <code>f</code>、基线 <code>B</code>）。<br>
+输出：每一帧器械在三维空间的位置 <code>t</code>（3 自由度）与朝向 <code>R</code>（3 自由度），连起来就是轨迹。<br>
+当前结果（B1 几何基线，真实器械，6 条序列 × 100 帧）：位置中位误差 <b>0.18 cm</b>，长轴中位误差 <b>0.79°</b>，成功率 <b>99.8%</b>。<br>
+三条原理：<b>视差给深度</b>、<b>两个视锥平面相交给长轴</b>、<b>已知形状给更准的位姿</b>。
+</div>
+
+<ol class="toc">
+  <li><a href="#s1">问题定义</a></li>
+  <li><a href="#s2">相机怎样把三维压成二维</a></li>
+  <li><a href="#s3">双目：视差换深度</a></li>
+  <li><a href="#s4">朝向：轮廓主轴与平面求交</a></li>
+  <li><a href="#s5">分割：从图像里抠出器械</a></li>
+  <li><a href="#s6">B1 完整流水线与实测结果</a></li>
+  <li><a href="#s7">数据与器械</a></li>
+  <li><a href="#s8">为什么真实器械反而更准</a></li>
+  <li><a href="#s9">四个已踩过的坑</a></li>
+  <li><a href="#s10">方法全景：B1 / B2 / B3</a></li>
+  <li><a href="#s11">下一步</a></li>
+  <li><a href="#s12">术语表</a></li>
+</ol>
+
+<!-- ============================================================ -->
+<h2 id="s1">1 问题定义</h2>
+
+<p class="lead">给两台平行放置、同时曝光的相机，以及一个已知尺寸的器械，恢复器械在每一帧的三维位置和朝向。</p>
+
+<table class="sym">
+<tr><th>符号</th><th>含义</th><th>单位</th></tr>
+<tr><td><code>I<sub>L</sub>, I<sub>R</sub></code></td><td>左、右相机拍到的图像，各 320×240</td><td>像素</td></tr>
+<tr><td><code>f</code></td><td>焦距（像素焦距）</td><td>像素</td></tr>
+<tr><td><code>B</code></td><td>基线：两台相机光心之间的距离</td><td>m</td></tr>
+<tr><td><code>t</code></td><td>器械中心的三维位置，<code>t = (x, y, z)</code></td><td>m</td></tr>
+<tr><td><code>R</code></td><td>器械的朝向，3×3 旋转矩阵</td><td>—</td></tr>
+<tr><td><code>d</code></td><td>器械长轴方向的单位向量，<code>d = R·(0,0,1)</code></td><td>—</td></tr>
+</table>
+
+<p><b>6DoF</b> = 3 个平移 + 3 个旋转。器械是一根细长杆，绕自身长轴的旋转（<b>roll</b>）不改变轮廓，因此本文的评估拆成两部分：位置（3 自由度）与长轴方向（2 自由度）。</p>
+
+<p><b>误差定义</b>：</p>
+<pre>位置误差  = ‖t_est − t_gt‖            单位 cm
+长轴误差  = arccos( |d_est · d_gt| )    单位 度</pre>
+<p>长轴误差取绝对值点积，因为长轴是一条<b>无向直线</b>：<code>d</code> 与 <code>−d</code> 表示同一根轴。</p>
+
+<!-- ============================================================ -->
+<h2 id="s2">2 相机怎样把三维压成二维</h2>
+
+<table class="sym">
+<tr><th>符号</th><th>含义</th><th>单位</th></tr>
+<tr><td><code>X, Y, Z</code></td><td>点在该相机坐标系中的坐标；<code>Z</code> 沿光轴，即深度</td><td>m</td></tr>
+<tr><td><code>u, v</code></td><td>像素坐标（列、行），原点在左上角，<code>v</code> 向下</td><td>像素</td></tr>
+<tr><td><code>cx, cy</code></td><td>主点：光轴与图像平面的交点，本项目为图像中心 (160, 120)</td><td>像素</td></tr>
+</table>
+
+<p><b>投影公式</b>（针孔模型）：</p>
+<pre>u = f · X / Z + cx
+v = cy − f · Y / Z</pre>
+<p>第二式的负号来自坐标系差异：<code>Y</code> 向上为正，图像 <code>v</code> 向下为正。</p>
+
+<div class="fig">
+<svg viewBox="0 0 720 320" role="img" aria-label="针孔成像示意图">
+  <defs>
+    <marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 Z" fill="#5b6472"/>
+    </marker>
+  </defs>
+  <!-- optical axis -->
+  <line x1="200" y1="200" x2="690" y2="200" stroke="#b9c0ca" stroke-dasharray="5 5"/>
+  <!-- image plane -->
+  <line x1="120" y1="110" x2="120" y2="300" stroke="#0b5ec4" stroke-width="2"/>
+  <text x="86" y="96" font-size="13" fill="#0b5ec4">像平面</text>
+  <!-- pinhole -->
+  <circle cx="200" cy="200" r="5" fill="#16181d"/>
+  <text x="184" y="228" font-size="13" fill="#16181d">O（光心）</text>
+  <!-- object -->
+  <line x1="650" y1="200" x2="650" y2="120" stroke="#2e9e5b" stroke-width="3"/>
+  <text x="660" y="160" font-size="13" fill="#2e9e5b">物体高 h</text>
+  <!-- rays -->
+  <line x1="200" y1="200" x2="650" y2="120" stroke="#c9821a" stroke-width="1.4"/>
+  <line x1="200" y1="200" x2="650" y2="200" stroke="#c9821a" stroke-width="1.4"/>
+  <!-- image height (inverted) -->
+  <line x1="120" y1="200" x2="120" y2="214" stroke="#c0392b" stroke-width="3"/>
+  <text x="52" y="222" font-size="13" fill="#c0392b">像高 h′</text>
+  <!-- f and Z -->
+  <line x1="120" y1="286" x2="200" y2="286" stroke="#5b6472" marker-start="url(#arr)" marker-end="url(#arr)"/>
+  <text x="150" y="280" font-size="13" fill="#5b6472">f</text>
+  <line x1="200" y1="300" x2="650" y2="300" stroke="#5b6472" marker-start="url(#arr)" marker-end="url(#arr)"/>
+  <text x="410" y="294" font-size="13" fill="#5b6472">Z（深度）</text>
+  <!-- similar triangle note -->
+  <text x="360" y="60" font-size="13.5" fill="#16181d">相似三角形：h′ / h = f / Z</text>
+</svg>
+<div class="cap">针孔成像。像平面画在光心后方以显示倒立像；现代相机用等效模型，公式不变。</div>
+</div>
+
+<p><b><code>f</code> 从哪来</b>：由垂直视场角 FOV 与图像高度决定。</p>
+<pre>f = (图像高 / 2) / tan(FOV / 2)
+  = (240 / 2) / tan(60° / 2)
+  = 120 / 0.5774
+  = 207.8 像素</pre>
+
+<p><b><code>f</code> 的物理含义</b>：长度 <code>L</code> 的物体放在距离 <code>Z</code> 处，像高为 <code>f·L/Z</code> 像素。</p>
+
+<p>本项目器械可见段长 <code>L = 0.129 m</code>，<code>Z = 0.44 m</code>：</p>
+<pre>像高 = 207.8 × 0.129 / 0.44 = 61 像素</pre>
+<p>实测轮廓长 62 像素。差 1 像素来自钳口与透视。</p>
+
+<!-- ============================================================ -->
+<h2 id="s3">3 双目：视差换深度</h2>
+
+<table class="sym">
+<tr><th>符号</th><th>含义</th><th>单位</th></tr>
+<tr><td><code>u<sub>L</sub>, u<sub>R</sub></code></td><td>同一个点在左图、右图中的列坐标</td><td>像素</td></tr>
+<tr><td><code>d</code></td><td>视差，<code>d = u<sub>L</sub> − u<sub>R</sub></code></td><td>像素</td></tr>
+<tr><td><code>Z</code></td><td>沿光轴的距离（深度）</td><td>m</td></tr>
+</table>
+
+<p>两台相机光轴平行，右相机相对左相机沿 <code>X</code> 方向平移 <code>B</code>。同一个世界点投影到两台相机：</p>
+<pre>u_L = f · X / Z + cx
+u_R = f · (X − B) / Z + cx</pre>
+<p>两式相减，<code>X</code> 被消掉：</p>
+<pre>d = u_L − u_R = f · B / Z
+Z = f · B / d</pre>
+
+<div class="fig">
+<svg viewBox="0 0 720 300" role="img" aria-label="双目视差示意图">
+  <!-- top view -->
+  <text x="24" y="26" font-size="13" fill="#5b6472">俯视图</text>
+  <line x1="140" y1="220" x2="600" y2="220" stroke="#b9c0ca" stroke-dasharray="4 4"/>
+  <!-- baseline -->
+  <line x1="160" y1="220" x2="260" y2="220" stroke="#0b5ec4" stroke-width="2"/>
+  <text x="196" y="240" font-size="13" fill="#0b5ec4">B</text>
+  <!-- cameras -->
+  <circle cx="160" cy="220" r="6" fill="#16181d"/><text x="132" y="246" font-size="12">左</text>
+  <circle cx="260" cy="220" r="6" fill="#16181d"/><text x="242" y="246" font-size="12">右</text>
+  <!-- object -->
+  <circle cx="600" cy="80" r="6" fill="#2e9e5b"/><text x="612" y="78" font-size="13" fill="#2e9e5b">P</text>
+  <!-- rays -->
+  <line x1="160" y1="220" x2="600" y2="80" stroke="#c9821a" stroke-width="1.2"/>
+  <line x1="260" y1="220" x2="600" y2="80" stroke="#c9821a" stroke-width="1.2"/>
+  <!-- depth -->
+  <line x1="260" y1="104" x2="600" y2="104" stroke="#5b6472" stroke-dasharray="3 3"/>
+  <text x="420" y="98" font-size="12" fill="#5b6472">Z</text>
+  <!-- image strips -->
+  <g transform="translate(0,0)">
+    <rect x="120" y="256" width="220" height="22" fill="#f4f6f9" stroke="#d5dae2"/>
+    <rect x="380" y="256" width="220" height="22" fill="#f4f6f9" stroke="#d5dae2"/>
+    <text x="120" y="252" font-size="12" fill="#5b6472">左图</text>
+    <text x="380" y="252" font-size="12" fill="#5b6472">右图</text>
+    <circle cx="262" cy="267" r="4" fill="#c0392b"/>
+    <circle cx="452" cy="267" r="4" fill="#c0392b"/>
+    <line x1="262" y1="284" x2="452" y2="284" stroke="#c0392b" stroke-width="1.5"/>
+    <text x="330" y="298" font-size="12" fill="#c0392b">d = u_L − u_R</text>
+  </g>
+</svg>
+<div class="cap">同一点在左右图中相差 d 个像素。d 越小，物体越远。</div>
+</div>
+
+<p><b>代入本项目</b>：<code>f = 207.8</code>、<code>B = 0.06 m</code>、实测 <code>d = 28.4</code> 像素。</p>
+<pre>Z = 207.8 × 0.06 / 28.4 = 0.439 m</pre>
+
+<h3>灵敏度：1 像素视差值多少厘米</h3>
+<p>对 <code>Z = fB/d</code> 求导：</p>
+<pre>dZ/dd = − f·B / d²  = − Z² / (f·B)</pre>
+<p>代入 <code>Z = 0.44</code>、<code>f = 207.8</code>、<code>B = 0.06</code>：</p>
+<pre>|dZ| = 0.44² / (207.8 × 0.06) = 0.0155 m = 15.5 mm   （每 1 像素）</pre>
+<p>实测口径的数值是 <b>1 像素 = 14.8 mm</b>（零附近线性化）。横向更准：</p>
+<pre>X = (u − cx) · Z / f      →   |dX| = Z / f = 2.07 mm  （每 1 像素）</pre>
+
+<div class="widget">
+  <b>拖动视差，看深度怎么变</b>
+  <input type="range" id="dSlider" min="5" max="60" step="0.1" value="28.4">
+  <div class="readout">
+    视差 d = <b id="dVal">28.4</b> px　→　深度 Z = <b id="zVal">0.439</b> m<br>
+    此时 1 px 视差 ≈ <span id="sVal">14.8</span> mm 深度；横向 1 px ≈ <span id="lVal">2.11</span> mm
+  </div>
+  <div class="small">视差越小（物体越远），同样的 1 像素误差折算出的深度误差越大——按 <code>Z²</code> 增长。</div>
+</div>
+
+<p><b>基线的作用</b>：<code>B</code> 加倍，深度灵敏度减半。同一距离下：</p>
+<table>
+<tr><th>基线 B</th><th>1 px 视差对应的深度</th><th>视差（Z=0.44 m）</th></tr>
+<tr><td>0.06 m（本项目，内窥镜尺寸）</td><td>14.8 mm</td><td>28.4 px</td></tr>
+<tr><td>0.15 m</td><td>5.9 mm</td><td>71 px</td></tr>
+</table>
+
+<div class="widget">
+  <b>拖动焦距误差，看位置怎么偏</b>
+  <input type="range" id="fSlider" min="-20" max="20" step="1" value="0">
+  <div class="readout">
+    f 误差 = <b><span id="fVal">0</span>%</b>　→　算出的深度 Z = <b id="fZVal">0.440</b> m<br>
+    真实深度 0.440 m　→　位置误差 <b id="fErr">0.0</b> cm（<span id="fDir">—</span>）
+  </div>
+  <div class="small">投影公式 <code>u = f·X/Z</code> 中，场景整体缩放 k 倍与焦距缩放 k 倍产生完全相同的图像。焦距误差因此等比例传进深度，重投影残差为零，精化过程发现不了它。</div>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s4">4 朝向：轮廓主轴与平面求交</h2>
+
+<p>深度只给位置。朝向要用<b>轮廓的方向</b>。</p>
+
+<h3>第一步：从轮廓算出一条直线</h3>
+<p>把 mask 的所有像素坐标当成点集，计算协方差矩阵的<b>最大特征向量</b>，得到图像中的主轴方向 <code>(a, b)</code> 与轮廓质心 <code>(u<sub>0</sub>, v<sub>0</sub>)</code>。</p>
+<pre>p_i = (u_i, v_i) − (u_0, v_0)
+C = Σ p_i p_iᵀ
+最大特征向量 → (a, b)      (a,b) 是单位向量</pre>
+
+<h3>第二步：图像里的一条线，对应空间里的一个平面</h3>
+<p>相机光心 <code>O</code> 与图像上这条直线张成一个平面。平面上的任意点都在相机视野里落在这条直线上。该平面的法向量（相机坐标系）：</p>
+<pre>n = ( b·f,  a·f,  b·(cx − u_0) − a·(cy − v_0) )，再归一化</pre>
+<p>推导：图像直线上的点反投影到三维是</p>
+<pre>P(s) = ( (u_0 − cx)/f ,  (cy − v_0)/f ,  1 ) + s · ( a/f , −b/f , 0 )</pre>
+<p>平面法向量 = 两个方向向量的叉积，整理后即上式（整体乘 <code>f</code>）。</p>
+
+<div class="fig">
+<svg viewBox="0 0 720 300" role="img" aria-label="两平面相交得到长轴">
+  <!-- left plane -->
+  <polygon points="110,230 470,60 620,110 260,280" fill="#0b5ec4" opacity="0.12"/>
+  <!-- right plane -->
+  <polygon points="610,230 470,60 620,110 760,280" fill="#2e9e5b" opacity="0.12"/>
+  <!-- intersection line -->
+  <line x1="470" y1="60" x2="620" y2="110" stroke="#c0392b" stroke-width="4"/>
+  <!-- cameras -->
+  <circle cx="110" cy="230" r="6" fill="#16181d"/><text x="82" y="256" font-size="12">左相机</text>
+  <circle cx="610" cy="230" r="6" fill="#16181d"/><text x="592" y="256" font-size="12">右相机</text>
+  <!-- labels -->
+  <text x="180" y="150" font-size="13" fill="#0b5ec4">左视锥平面</text>
+  <text x="560" y="200" font-size="13" fill="#2e9e5b">右视锥平面</text>
+  <text x="500" y="46" font-size="13" fill="#c0392b">交线 = 器械长轴</text>
+</svg>
+<div class="cap">每个视角的轮廓主轴反投影成一个平面；两个平面相交，得到三维空间中的一条直线。</div>
+</div>
+
+<h3>第三步：两个平面求交</h3>
+<pre>d = n_L × n_R ，再归一化</pre>
+<p>把 <code>n_L</code>、<code>n_R</code> 从相机坐标系转到世界系，用同一组基 <code>R, U, F</code>（相机右、上、前）：</p>
+<pre>n_world = R·n_x + U·n_y + F·n_z</pre>
+
+<h3>为什么 roll 不可观测</h3>
+<p>器械是轴对称的细杆。绕自身长轴旋转任意角度，轮廓完全不变，图像里没有任何信息能区分这些姿态。因此本方法的输出是<b>长轴方向</b>，不是完整旋转矩阵。</p>
+
+<h3>精度放大的来源</h3>
+<p>两个平面几乎平行时，交线方向对输入误差极其敏感。放大倍数约等于 <code>1 / sin(θ)</code>，其中 <code>θ</code> 是两台相机看同一点的角度差：</p>
+<pre>θ ≈ B / Z = 0.06 / 0.44 = 0.136 rad = 7.8°
+放大倍数 ≈ 1 / sin(7.8°) ≈ 7.4</pre>
+<p>实测：2D 直线方向的误差约 0.15°，放大后得到 3D 长轴误差约 1.0°。把基线加到 0.15 m 时，放大倍数降到 2.6，同样的 2D 误差只放大到 0.4°。</p>
+
+<!-- ============================================================ -->
+<h2 id="s5">5 分割：从图像里抠出器械</h2>
+
+<p>所有测量都建立在 mask 上。做法是<b>背景差分</b>：先拍一张没有器械的背景图 <code>Bg</code>，之后每一帧与背景逐像素比较。</p>
+<pre>diff(u,v) = Σ_c | I(u,v,c) − Bg(u,v,c) |        c ∈ {R,G,B}
+mask      = diff > τ                            τ = 30
+mask      = 最大连通域（去掉零散噪点）</pre>
+
+<div class="fig">
+  <img src="../experiments/outputs/explainer_mask_demo.png" alt="RGB 裁剪与 mask">
+  <figcaption>左：器械所在区域的 RGB 裁剪（25×67 像素）。右：对应的 mask，共 216 个前景像素。</figcaption>
+</div>
+
+<div class="fig">
+  <img src="../experiments/outputs/explainer_mask_overlay.png" alt="整帧中的轮廓">
+  <figcaption>整帧中的轮廓位置（红线圈出）。器械只占画面很小一块。</figcaption>
+</div>
+
+<p><b>细杆的困难</b>：器械直径约 8 mm，在 0.44 m 处只有 3–4 个像素宽，整条轮廓 216 像素。方块（v4 数据集）同样距离下有 730–860 像素。像素少意味着：</p>
+<ul>
+  <li>质心的亚像素噪声更大；</li>
+  <li>噪声、模糊、遮挡吃掉的像素占比更高；</li>
+  <li>主轴方向更容易被钳口、腕部凸起拉偏。</li>
+</ul>
+
+<div class="widget">
+  <b>拖动遮挡比例，看质心怎么移</b>
+  <input type="range" id="oSlider" min="0" max="60" step="1" value="0">
+  <div class="readout">
+    遮挡 <b><span id="oVal">0</span>%</b>（从器械顶端开始）　→　可见像素 ≈ <span id="oArea">216</span><br>
+    质心沿长轴偏移 = <b><span id="oShift">0.00</span></b> cm
+  </div>
+  <svg viewBox="0 0 260 200" style="width:200px;margin:8px auto;display:block" role="img" aria-label="遮挡示意">
+    <rect id="rodRect" x="120" y="20" width="18" height="150" fill="#c9ced6" stroke="#9aa2ae"/>
+    <rect id="occRect" x="120" y="20" width="18" height="0" fill="#16181d" opacity="0.78"/>
+    <text x="146" y="30" font-size="11" fill="#5b6472">顶端（钳口）</text>
+    <text x="146" y="172" font-size="11" fill="#5b6472">底端</text>
+  </svg>
+  <div class="small">质心是可见像素的平均位置。顶端被遮挡 p 比例时，质心沿轴移动 <code>p·L/2</code>，直接变成位置误差；长轴方向受影响很小。</div>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s6">6 B1 完整流水线与实测结果</h2>
+
+<div class="flow">
+  <span class="n">左图 + 右图</span><span class="a">→</span>
+  <span class="n">背景差分 → mask</span><span class="a">→</span>
+  <span class="n">质心 (u,v)</span><span class="a">→</span>
+  <span class="n">视差 d → Z</span><span class="a">→</span>
+  <span class="n">反投影得位置 t</span>
+</div>
+<div class="flow">
+  <span class="n">mask</span><span class="a">→</span>
+  <span class="n">PCA 主轴 (a,b)</span><span class="a">→</span>
+  <span class="n">两个视锥平面</span><span class="a">→</span>
+  <span class="n">求交得长轴 d</span>
+</div>
+<p class="small">两条支路共用同一对 mask，互不依赖。整套流程没有训练、没有迭代、没有模型，几十行闭式解。</p>
+
+<h3>实测（v5 真实器械，6 条序列 × 100 帧，600 帧全部有效）</h3>
+<table>
+<tr><th>指标</th><th>数值</th><th>计划书验收线</th></tr>
+<tr><td>位置 mean / median</td><td>0.19 cm / <b>0.18 cm</b></td><td>median ≤ 1.5 cm</td></tr>
+<tr><td>位置 P95 / max</td><td><b>0.36 cm</b> / 0.50 cm</td><td>P95 ≤ 2 cm</td></tr>
+<tr><td>长轴 mean / median</td><td>1.01° / <b>0.79°</b></td><td>—</td></tr>
+<tr><td>长轴 P95 / max</td><td><b>2.63°</b> / 5.22°</td><td>90% 帧 ≤ 5°</td></tr>
+<tr><td>成功率（≤2 cm 且 ≤5°）</td><td><b>99.8%</b></td><td>≥ 90%</td></tr>
+<tr><td>ATE（轨迹 RMSE）</td><td>0.21 cm</td><td>—</td></tr>
+<tr><td>单帧耗时（CPU）</td><td>26.8 ms</td><td>—</td></tr>
+</table>
+
+<div class="fig">
+  <img src="../experiments/outputs/b1_v5_error_hist.png" alt="误差分布">
+  <figcaption>位置误差集中在 0.1–0.3 cm；长轴误差集中在 0.3–1.5°，长尾到 5°。</figcaption>
+</div>
+
+<div class="fig">
+  <img src="../experiments/outputs/b1_v5_error_trace.png" alt="逐序列误差">
+  <figcaption>6 条序列逐帧误差。没有随时间漂移，说明误差是逐帧独立的测量噪声。</figcaption>
+</div>
+
+<h3>误差预算核对</h3>
+<p>深度灵敏度是 1 像素 = 14.8 mm。实测位置 P95 为 3.6 mm：</p>
+<pre>3.6 mm / 14.8 mm = 0.24 像素</pre>
+<p>也就是说，整条链路的等效视差噪声不到 0.25 像素。剩余误差几乎全部来自深度方向，横向（2.07 mm/像素）贡献很小。</p>
+
+<!-- ============================================================ -->
+<h2 id="s7">7 数据与器械</h2>
+
+<p>器械用 dVRK 的 <b>Large Needle Driver 420006</b>（Johns Hopkins 开源 CAD，源自 da Vinci Si）。原始文件拆成 6 个连杆，各自有独立坐标原点，仓库里没有装配变换。本项目取<b>轴杆远端 0.12 m + 两个真实钳口</b>拼成一个刚体，减面到 20 000 面，导出 <code>assets/instrument_needle_driver.obj</code>。</p>
+
+<div class="fig">
+  <img src="../assets/preview.png" alt="器械渲染">
+  <figcaption>装配后的器械在仿真场景中的渲染（320×240）。可见段长 0.129 m，在 0.44 m 处占约 62 像素。</figcaption>
+</div>
+
+<table>
+<tr><th>项</th><th>设定</th></tr>
+<tr><td>相机</td><td>平行双目，320×240，FOV 60°，f = 207.8 px，B = 0.06 m</td></tr>
+<tr><td>场景</td><td>Genesis 渲染，OSMesa 软件渲染（无 GPU）</td></tr>
+<tr><td>数据量</td><td>6 条序列 × 100 帧，前两条标 <code>val</code>，其余 <code>train</code></td></tr>
+<tr><td>运动</td><td>平滑随机游走，约 1°/帧（30 fps 等效约 30°/s），接近手持速度</td></tr>
+<tr><td>真值</td><td>每帧记录位置与四元数，四元数顺序为 <code>(w, x, y, z)</code></td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="s8">8 为什么真实器械反而更准</h2>
+
+<table>
+<tr><th></th><th>v4 方块（0.02×0.02×0.15 m）</th><th>v5 真实器械（φ8 mm × 0.129 m）</th></tr>
+<tr><td>位置误差</td><td>0.78 cm</td><td><b>0.19 cm</b></td></tr>
+<tr><td>其中系统偏差</td><td><b>+7.6 mm</b>（z 方向）</td><td>≈ 0</td></tr>
+<tr><td>随机部分（std）</td><td>2.0 mm</td><td>1.5 mm</td></tr>
+<tr><td>mask 像素数</td><td>730–860</td><td>216</td></tr>
+</table>
+
+<p>方块在透视投影下不是一个矩形，而是一个梯形：近端宽、远端窄。轮廓的<b>质心</b>因此偏离几何中心，沿光轴方向产生 7.6 mm 的固定偏差。这个偏差与噪声无关，加大数据量也不会消失。</p>
+
+<p>细杆的截面是圆，透视投影下两端宽度相同，质心与几何中心重合，偏差消失。所以位置误差从 0.78 cm 掉到 0.19 cm——原因是<b>形状</b>变了，不是算法变好了。</p>
+
+<!-- ============================================================ -->
+<h2 id="s9">9 四个已踩过的坑</h2>
+
+<h3>9.1 四元数顺序：Genesis 是 (w, x, y, z)</h3>
+<p>真值里的四元数按 <code>(w, x, y, z)</code> 存储，<code>w</code> 在第一位。早期脚本按 <code>(x, y, z, w)</code> 解析，长轴误差被算成 <b>17.8°</b>；改正后是 <b>0.97°</b>。</p>
+<p>这个错误藏了很久，原因是：初始姿态接近单位四元数（<code>w ≈ 1</code>），两种解析只差一个 y 分量符号；而方块绕长轴有 180° 对称性，看不出差别。误差随姿态漂移单调涨到 49°，被误判成"姿态退化"。</p>
+<pre>q = (w, x, y, z)
+v' = v + 2w (q_v × v) + 2 q_v × (q_v × v)      q_v = (x, y, z)</pre>
+
+<h3>9.2 PCA 主轴没有方向，残差在 ±π 处断开</h3>
+<p>特征向量的符号是任意的：<code>(a, b)</code> 与 <code>(−a, −b)</code> 描述同一条直线。如果直接对"主轴角度差"做普通差值，误差在 ±π 处会跳变，优化器在那里得到一个虚假的巨大梯度。</p>
+<pre>错误：Δθ = wrap(θ_model − θ_meas)          → 在 ±π 跳变
+正确：Δθ = wrap(θ_model − θ_meas + π/2) − π/2   → 折到 [−π/2, π/2]</pre>
+<p>本项目第一次跑改进版时，优化器从 0.44 m 处被推到 1.4 m 外，位置误差 1828 cm，就是这个跳变造成的。端点配对同样要按"两种配对取更优"处理，因为 <code>d</code> 与 <code>−d</code> 等价。</p>
+
+<h3>9.3 用线段端点做模型，误差反而变大</h3>
+<p>最初的"精化"把器械当成一条<b>长度 0.15 m 的线段</b>，用两个端点去对齐轮廓沿轴方向的最远点。但轮廓沿轴的最远点是盒子的<b>截面对角（角点）</b>，不是端面中心，两者相差半个截面（约 5–7 像素）。这个偏差被强行喂进优化：</p>
+<pre>一阶法        1.00°
+端点模型精化   4.39°     ← 模型错了，优化把误差放大
+8 角点盒子模型 0.72°     ← 模型对了，才有收益</pre>
+<p>结论：精化的收益完全取决于模型是否匹配真实成像，不是"加一个优化步骤"就能变好。</p>
+
+<h3>9.4 时序平滑在干净数据上没有增益</h3>
+<p>滤波能不能压低误差，取决于两个量的大小：<b>测量噪声</b>与<b>帧间真实运动</b>。</p>
+<pre>测量噪声 ≈ 1°
+帧间运动 ≈ 4.2°/帧
+卡尔曼最优增益 ≈ P/(P+R) ≈ 0.95</pre>
+<p>增益接近 1 意味着滤波器几乎原样跟随测量值，等于没滤。实测：α=0.5 的因果低通把 0.97° 变成 2.37°，α=0.7 变成 1.59°，零相位平滑 1.86°——全部比不滤更差。</p>
+<p>只有当测量噪声远大于帧间运动（例如遮挡导致单帧误差 20°）时，滤波才有意义。</p>
+
+<!-- ============================================================ -->
+<h2 id="s10">10 方法全景：B1 / B2 / B3</h2>
+
+<div class="grid">
+  <div class="card g">
+    <span class="role">B1 几何</span>
+    <h4>三角测量</h4>
+    <p class="small">只用当前帧的两个轮廓。视差给深度，两平面给长轴。闭式解，毫秒级。</p>
+    <p class="small"><b>需要</b>：mask<br><b>输出</b>：位置 + 长轴<br><b>弱点</b>：遮挡、噪声、无 roll</p>
+  </div>
+  <div class="card">
+    <span class="role">B2 few-shot</span>
+    <h4>神经网络</h4>
+    <p class="small">预训练网络比较当前帧与 4–8 张参考视图，直接回归 6DoF。换器械只需换参考图，不重训。</p>
+    <p class="small"><b>需要</b>：参考视图<br><b>输出</b>：完整 6DoF<br><b>弱点</b>：尺度、漂移</p>
+  </div>
+  <div class="card o">
+    <span class="role">B3 模型拟合</span>
+    <h4>合成—分析</h4>
+    <p class="small">已知精确网格，反复投影并与 mask 比对，逐步调整位姿直至吻合。</p>
+    <p class="small"><b>需要</b>：CAD 网格<br><b>输出</b>：完整 6DoF<br><b>弱点</b>：必须有精确模型</p>
+  </div>
+</div>
+
+<h3>三者构成一条消融链</h3>
+<pre>B1 ──► B2        学习带来多少收益？
+B2 ──► M         双目几何约束带来多少收益？（M = B2 + 精化）
+B3               如果几何完全已知，精度上限在哪？</pre>
+
+<p><b>为什么 GT 不能当上限</b>：GT 是答案，不是方法。它的误差恒为 0，只能证明标签正确；而且只存在于仿真，无法迁移到真实数据。B3 才是"完美形状 + 真实观测"下的可达上限。</p>
+
+<p><b>为什么 B3 不是主线</b>：B3 必须拿到精确 CAD。计划书把"部署时没有完整 CAD"当作要回避的约束，因此主线是 B2；B3 保留为对照与上界。</p>
+
+<!-- ============================================================ -->
+<h2 id="s11">11 下一步</h2>
+
+<table>
+<tr><th>周</th><th>内容</th><th>目的</th></tr>
+<tr><td>W2</td><td>退化台架（遮挡/噪声/模糊/内参扰动）+ 精化可观测性实验</td><td>找出 B1 的失效边界；决定精化是否值得做</td></tr>
+<tr><td>W3</td><td>B2 选型 benchmark（3 个 2024+ 开源方法）</td><td>选出能在 CPU 上跑通的方法</td></tr>
+<tr><td>W4–5</td><td>B2 集成 + 参考视图 + Colab 微调</td><td>得到 B2 在 v5 上的基线数字</td></tr>
+<tr><td>W6–7</td><td>M 精化 + B1/B2/M/B3 四方法对比</td><td>完成消融链与鲁棒性曲线</td></tr>
+<tr><td>W8</td><td>实验室双目真实数据采集与迁移</td><td>量化仿真到真实的域差</td></tr>
+<tr><td>W9–10</td><td>离线 demo + 报告</td><td>交付</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="s12">12 术语表</h2>
+
+<table>
+<tr><th>术语</th><th>定义</th></tr>
+<tr><td>f（像素焦距）</td><td>把物理尺寸换算成像素的系数；由视场角与图像尺寸决定</td></tr>
+<tr><td>主点 (cx, cy)</td><td>光轴与图像平面的交点，投影公式的原点</td></tr>
+<tr><td>基线 B</td><td>两台相机光心之间的距离</td></tr>
+<tr><td>视差 d</td><td>同一点在左右图中的列坐标之差</td></tr>
+<tr><td>mask（掩码）</td><td>与原图同尺寸的二值图，1 表示器械，0 表示背景</td></tr>
+<tr><td>长轴</td><td>器械最长的几何轴；本文用单位向量 d 表示，无方向</td></tr>
+<tr><td>roll</td><td>绕长轴的旋转，轴对称物体的 roll 不可观测</td></tr>
+<tr><td>参考视图</td><td>4–8 张带 mask 的器械照片，供 few-shot 网络在推理时识别目标</td></tr>
+<tr><td>精化</td><td>从初始位姿出发，反复投影并调整，使投影与观测一致的迭代过程</td></tr>
+<tr><td>网格拟合</td><td>已知精确三维模型时，用模型投影与图像比对反推位姿</td></tr>
+<tr><td>ATE</td><td>Absolute Trajectory Error，整条轨迹的位置 RMSE</td></tr>
+<tr><td>few-shot</td><td>推理时只给少量（4–8 张）参考视图即可识别新物体，不重新训练</td></tr>
+<tr><td>消融链</td><td>逐个增减方法组件，测量每个组件的贡献</td></tr>
+</table>
+
+<footer>
+  文档生成于 2026-10-27 · 数据：<code>data/v5</code>（6×100 帧）· 代码：<code>experiments/reconstruct/evaluate_baseline.py</code><br>
+  复现：<code>cd experiments/reconstruct &amp;&amp; python evaluate_baseline.py</code>
+</footer>
+
+</div>
+
+<script>
+(function(){
+  var F = 207.846, B = 0.06, L = 0.129;
+  function $(id){ return document.getElementById(id); }
+  function fmt(x, n){ return Number(x).toFixed(n); }
+
+  var ds = $('dSlider');
+  if (ds) {
+    var upd1 = function(){
+      var d = parseFloat(ds.value);
+      var Z = F * B / d;
+      var sens = Z * Z / (F * B) * 1000;
+      var lat  = Z / F * 1000;
+      $('dVal').textContent = fmt(d,1);
+      $('zVal').textContent = fmt(Z,3);
+      $('sVal').textContent = fmt(sens,1);
+      $('lVal').textContent = fmt(lat,2);
+    };
+    ds.addEventListener('input', upd1); upd1();
+  }
+
+  var fs = $('fSlider');
+  if (fs) {
+    var upd2 = function(){
+      var e = parseFloat(fs.value) / 100;
+      var Zt = 0.44, Ze = Zt * (1 + e);
+      var err = (Ze - Zt) * 100;
+      $('fVal').textContent = Math.round(e*100);
+      $('fZVal').textContent = fmt(Ze,3);
+      $('fErr').textContent = fmt(Math.abs(err),1);
+      $('fDir').textContent = err >= 0 ? '偏远' : '偏近';
+    };
+    fs.addEventListener('input', upd2); upd2();
+  }
+
+  var os = $('oSlider');
+  if (os) {
+    var upd3 = function(){
+      var p = parseFloat(os.value) / 100;
+      var h = 150, w = 18, x = 120, y = 20;
+      var occ = $('occRect');
+      var hidden = h * p;
+      occ.setAttribute('x', x); occ.setAttribute('y', y);
+      occ.setAttribute('width', w); occ.setAttribute('height', hidden);
+      occ.style.display = hidden > 0.5 ? 'inline' : 'none';
+      var shift = p * L / 2 * 100;
+      $('oVal').textContent = Math.round(p*100);
+      $('oShift').textContent = fmt(shift,2);
+      $('oArea').textContent = Math.round(216*(1-p));
+    };
+    os.addEventListener('input', upd3); upd3();
+  }
+})();
+</script>
+</body>
+</html>
