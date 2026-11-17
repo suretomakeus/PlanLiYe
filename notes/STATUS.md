@@ -1,6 +1,6 @@
 # STATUS —— 4.2 双目 6DoF 位姿重建
 
-> 最后更新：2026-10-27 ｜ 本文件是唯一进度真相源，每轮 session 收尾更新
+> 最后更新：2026-11-17 ｜ 本文件是唯一进度真相源，每轮 session 收尾更新
 > 原理讲解（面向新手，图文 + 交互）：`docs/explainer.html`
 > 需求与误差预算见 `notes/requirements_4.2.md`（场景 / 指标 / 数据规格都从那里推）
 > 环境搭建与逐日实现日志见 `notes/setup.md`
@@ -12,7 +12,7 @@
 - **v5 真实器械（主基线）**：位置 0.19 cm / 长轴 1.01°（median 0.18 cm / 0.79°），600 帧全有效，成功@2cm&5° 99.8%
 - **v4 方块（回归测试集）**：位置 0.78 cm / 长轴 0.97°——每次改代码先跑它，数字变了就是 bug
 
-下一阶段：W2 退化鲁棒性台架 + 精化可观测性实验（go/no-go），之后进入 B2。
+下一阶段：W2 已全部完成（退化台架 + 可观测性检查），进入 W3 B2 选型 benchmark。
 
 ## 已验证数字
 
@@ -45,6 +45,26 @@
 
 > ⚠️ 旧数字 **17.8° / 48.8°** 已作废；「精化应降到 12–15°」的验收标准同样作废。
 
+### W2 退化台架（2026-11-17，`python benchmark_robust.py`，600 帧 × 17 配置）
+
+| 坏条件 | 位置中位 / P95 | 越线点 |
+|---|---|---|
+| 干净 | 0.18 / 0.36 cm | — |
+| 遮挡 20 / 40 / 60% | 1.30 / 2.44 / 3.52 cm（中位） | **≈35% 遮挡超过 2 cm** |
+| 噪声 σ=5 / 10 / 20 | 0.21 / 0.37 cm；σ=20 时 **0/600 有效** | 位置不会，长轴 σ=10 时 P95 9.9° |
+| 模糊 k=3 / 5 | 0.37 / 0.55 cm | 不会 |
+| 缩小 2× / 4× | 0.37 / 0.47 cm | 不会（长轴 P95 到 11°） |
+| f 错 ±10 / ±20% | 4.4 / 8.8 cm | **10% 即超** |
+| 主点错 ±10 px | 约 3.0 cm | **10 px 即超** |
+
+- 敏感度排序：**内参错 > 遮挡 > 噪声 ≈ 模糊 ≈ 降采样**；f 错 20% 的 8.8 cm 与手算一致
+- 遮挡是简化做法（左右各自按自己 PCA 主轴切末端段），非世界系同一遮挡物；60% 时跳变 14.3% 含此因素
+- 可观测性（`python observability_probe.py`，40 帧）：
+  - **f 自标定不可行**：f 改成 1.0/1.05/1.1/1.2 倍后，反投影误差全是 0，但深度从 0.441 m 变到 0.530 m（真实误差 8.5 cm）→ 图像分不出「f 错」和「物体远近错」
+  - **长度法补遮挡不行**：标称长度 0.1293 m ÷ 轮廓像素长，未遮挡就差 8.05 cm，挡 40% 差 42.8 cm；因为分割只拿到亮的那段（51 px），不是完整 12.9 cm（理论 61 px）→ M 必须走网格与可见部分的对应（模型化），不是简单公式
+- 产物：`outputs/w2_robust_frames.csv`、`w2_robust_summary.json`、`w2_robust_curves.png`、`w2_degrade_vis.png`
+- 回归：check_v4.sh 仍 0.8 cm / 1.0°
+
 ## 两个已定位的 bug（2026-10-27，均已修）
 
 ### 1. Genesis 四元数是 (w,x,y,z)，不是 (x,y,z,w) —— 造成虚假的 17.8°
@@ -69,8 +89,8 @@
 
 - [x] **P0 修评估**：quat wxyz / `p_raw` 打印 / refine 不崩 / `stable` 用中位数
 - [x] **B1 正式基线**：真实器械 v5，6×100 帧，0.19cm / 1.01°，成功 99.8%
-- [ ] **W2 退化台架**：`experiments/degrade.py`（遮挡/噪声/模糊/降采样/内参扰动，作用在渲染图上）+ `benchmark_robust.py`
-- [ ] **W2 可观测性实验（go/no-go）**：给真值位姿加已知扰动，看几何精化能恢复多少 → 决定 M 走哪种实现
+- [x] **W2 退化台架**：`experiments/reconstruct/degrade.py` + `benchmark_robust.py`（遮挡/噪声/模糊/降采样/内参扰动，作用在渲染图上）
+- [x] **W2 可观测性实验（go/no-go）**：f 自标定不可行；长度法补遮挡不行 → M 走网格模型化（`observability_probe.py`）
 - [ ] **W3 B2 选型 benchmark**：3 个候选（SAM-6D / FoundationPose / SamPose 或 Gen6D），测能否装 + CPU 延迟 + 输入要求
 - [ ] **W4–5 B2 集成**：8 视角参考图 + v5 推理 + Colab 微调
 - [ ] **W6–7 M 精化 + 四方法对比**：B1/B2/M/B3 同表，含鲁棒性曲线
@@ -91,6 +111,9 @@
 | `experiments/collect/collect_data_v4.py` | 方块采集（回归集） | ✅ |
 | `experiments/reconstruct/evaluate_baseline.py` | B1 正式评估（位置/长轴/成功率/ATE/耗时） | ✅ |
 | `experiments/reconstruct/reconstruct_6dof.py` | 一阶法 + 精化 + 加权 + 平滑（v4 回归） | ✅ |
+| `experiments/reconstruct/degrade.py` | W2 退化函数 + 已验证重建代码副本 | ✅ |
+| `experiments/reconstruct/benchmark_robust.py` | W2 全量退化批量评估 + 曲线 | ✅ |
+| `experiments/reconstruct/observability_probe.py` | W2 可观测性检查（f 自标定 / 长度法） | ✅ |
 | `experiments/reconstruct/check_v4.sh` | v4 回归一键检查 | ✅ |
 | `experiments/legacy/` | 早期验证脚本 | 存档 |
 | `experiments/outputs/` | 图件与 CSV 产物 | — |
