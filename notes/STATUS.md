@@ -1,6 +1,6 @@
 # STATUS —— 4.2 双目 6DoF 位姿重建
 
-> 最后更新：2026-11-17 ｜ 本文件是唯一进度真相源，每轮 session 收尾更新
+> 最后更新：2026-11-18 ｜ 本文件是唯一进度真相源，每轮 session 收尾更新
 > 原理讲解（面向新手，图文 + 交互）：`docs/explainer.html`
 > 需求与误差预算见 `notes/requirements_4.2.md`（场景 / 指标 / 数据规格都从那里推）
 > 环境搭建与逐日实现日志见 `notes/setup.md`
@@ -12,7 +12,7 @@
 - **v5 真实器械（主基线）**：位置 0.19 cm / 长轴 1.01°（median 0.18 cm / 0.79°），600 帧全有效，成功@2cm&5° 99.8%
 - **v4 方块（回归测试集）**：位置 0.78 cm / 长轴 0.97°——每次改代码先跑它，数字变了就是 bug
 
-下一阶段：W2 已全部完成（退化台架 + 可观测性检查），进入 W3 B2 选型 benchmark。
+下一阶段：W3 进行中——B2 选 WAPR（ECCV 2026），600 帧输入数据已备好，等 Kaggle 免费 T4 跑出数字。
 
 ## 已验证数字
 
@@ -91,7 +91,7 @@
 - [x] **B1 正式基线**：真实器械 v5，6×100 帧，0.19cm / 1.01°，成功 99.8%
 - [x] **W2 退化台架**：`experiments/reconstruct/degrade.py` + `benchmark_robust.py`（遮挡/噪声/模糊/降采样/内参扰动，作用在渲染图上）
 - [x] **W2 可观测性实验（go/no-go）**：f 自标定不可行；长度法补遮挡不行 → M 走网格模型化（`observability_probe.py`）
-- [ ] **W3 B2 选型 benchmark**：3 个候选（SAM-6D / FoundationPose / SamPose 或 Gen6D），测能否装 + CPU 延迟 + 输入要求
+- [ ] **W3 B2 选型 benchmark**：候选改为 **WAPR（ECCV 2026）**——FreeZeV2 无公开代码，弃用；WAPR 代码/权重/自定义场景示例全公开，且是精化模型可兼作 M。数据已备好（`prepare_wapr_data.py`，600 场景 200 MB），推理脚本 `run_wapr_kaggle.py` 已写，**等 Kaggle 免费 T4 跑数字**，步骤见 `notes/kaggle_w3_guide.md`。本地 MX450 仅 2 GB 显存跑不动，不租卡。
 - [ ] **W4–5 B2 集成**：8 视角参考图 + v5 推理 + Colab 微调
 - [ ] **W6–7 M 精化 + 四方法对比**：B1/B2/M/B3 同表，含鲁棒性曲线
 - [ ] **W8 真实数据**：实验室双目采集 + 近似标定 + 迁移 + 域差量化
@@ -114,6 +114,9 @@
 | `experiments/reconstruct/degrade.py` | W2 退化函数 + 已验证重建代码副本 | ✅ |
 | `experiments/reconstruct/benchmark_robust.py` | W2 全量退化批量评估 + 曲线 | ✅ |
 | `experiments/reconstruct/observability_probe.py` | W2 可观测性检查（f 自标定 / 长度法） | ✅ |
+| `experiments/reconstruct/prepare_wapr_data.py` | W3：v5 → WAPR 四文件场景（含 gt.json） | ✅ |
+| `experiments/reconstruct/run_wapr_kaggle.py` | W3：Kaggle T4 上跑 WAPR 并出误差表 | ⏳ 等 GPU |
+| `notes/kaggle_w3_guide.md` | Kaggle 免费卡操作步骤（零花费） | ✅ |
 | `experiments/reconstruct/check_v4.sh` | v4 回归一键检查 | ✅ |
 | `experiments/legacy/` | 早期验证脚本 | 存档 |
 | `experiments/outputs/` | 图件与 CSV 产物 | — |
