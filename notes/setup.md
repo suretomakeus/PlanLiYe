@@ -129,3 +129,20 @@ source ~/.bashrc
 - 数据：新版 `wapr_scenes/` 与旧版 `wapr_scenes_const/` 各 600 帧、200 MB，都加进 `.gitignore`。Kaggle 指南补了消融跑法：两组各跑一次，比较 WAPR 误差，就能回答"深度质量重不重要"。
 - 回归：check_v4.sh 仍 0.8 cm / 1.0°。
 - 还没做：WAPR 推理本身仍未跑（本地 MX450 2 GB 不够），等 Kaggle 免费 T4。
+
+
+## 2026-11-18（续二）W3 上 Kaggle 跑批：认证打通 + 修掉 4 个会白跑的坑 ⏳
+- 认证：新版 Kaggle API 令牌（`KGAT_` 开头）存进 `~/.kaggle/access_token`（权限 600），`kaggle config view` 显示 username `yeleewe`、auth_method `ACCESS_TOKEN`。
+  - `kaggle auth login` 的默认方式在 WSL 下用不了：它在 WSL 内开 `127.0.0.1:8000–9000` 等回调，Windows 浏览器访问 localhost 到不了 WSL，报 `ERR_CONNECTION_REFUSED`。`--no-launch-browser` 能绕开（改成手动粘码），但最省事的是直接用令牌文件。
+- 复核深度图（我自己重算，不看代码自述）：30 帧 6405 个 mask 像素，没有一个深度偏离质心深度超过 0.12 m，范围 0.405–0.484 m；把深度反投回 3D 后，每个点到重建中心线的距离**平均 2.2 mm、P95 4.3 mm**，与几毫米粗的杆子吻合 → 深度图在三维里确实是细杆，不是平板。这条比「两端差」更能说明问题。
+- 修掉 4 个会直接白跑的问题（原来那份脚本）：
+  1. `kernel-metadata.json` 用 `"gpu": "t4"` 指定显卡——**不是合法字段**，会被忽略。改用 `"machine_shape": "NvidiaTeslaT4"`，并在推送时再加 `--accelerator NvidiaTeslaT4`。（顺带查到 Kaggle 已把 P100 标记退役，会自动换成 T4。）
+  2. 输出目录默认是本地路径 → 在 Kaggle 上写到 `/root/...`，而 `kaggle kernels output` 只收 `/kaggle/working`，等于跑完拿不到结果。改为默认 `/kaggle/working`。
+  3. 消融两组写同一个文件名 → 跑完第二组把第一组覆盖。加 `--tag`，产物变成 `w3_*_new` / `w3_*_const`。
+  4. 没有逐帧容错 → 一帧报错整轮全丢。改为 try/except + 每 25 帧落盘 + 失败原因计数。
+- 另加一件重要的事：**位姿约定未知**。WAPR 给相机系位姿，真值在 Genesis 世界系，两者可能有「y 朝上/朝下」和「物体→相机 / 相机→物体」两种差异。脚本把 4 种组合全算出来，按位置误差自动选最好的那组并写进 summary，不靠猜。
+- 因此场景目录要做两处补充：新增 `world.json`（相机外参 camL/right/up/forward）；`prepare_wapr_data.py` 增加 `--const` 以便一次重建两版深度。已重新生成两版各 600 帧，抽查：沿轴版 0.4096–0.4834 m，常量版精确 0.4437 m。
+- 传输方式改了：400 MB 摊成 12000 个小文件太慢，打成 `tar.gz` 只剩 **26 MB**（深度图高度可压），上传 5 秒完成。Kaggle 上解压到 `/kaggle/temp`；`WAPR_CACHE_DIR` 也指到 `/kaggle/temp`——否则几个 G 的权重会被当成产物一起下载。
+- 内核流程（`experiments/kaggle_kernel/run_w3.py`）：装 wapr → bootstrap → **3 帧冒烟，成功才跑全量** → 沿轴版 → 常量版；每步打印返回码和耗时，失败打印完整 traceback。
+- 坑：内核 slug 由 `title` 决定。`id` 写的是 `w3-wapr`，但 title 生成的实际 slug 是 `w3-wapr-baseline-on-v5-instrument`，用错 slug 查状态会报无权限。已把 metadata 的 id 对齐到后者。
+- 现状：数据集 `yeleewe/wapr-scenes` 已创建（ready），内核已推送，**在排队等 T4**。数字待补。

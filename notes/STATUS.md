@@ -91,7 +91,7 @@
 - [x] **B1 正式基线**：真实器械 v5，6×100 帧，0.19cm / 1.01°，成功 99.8%
 - [x] **W2 退化台架**：`experiments/reconstruct/degrade.py` + `benchmark_robust.py`（遮挡/噪声/模糊/降采样/内参扰动，作用在渲染图上）
 - [x] **W2 可观测性实验（go/no-go）**：f 自标定不可行；长度法补遮挡不行 → M 走网格模型化（`observability_probe.py`）
-- [ ] **W3 B2 选型 benchmark**：候选改为 **WAPR（ECCV 2026）**——FreeZeV2 无公开代码，弃用；WAPR 代码/权重/自定义场景示例全公开，且是精化模型可兼作 M。数据已备好（`prepare_wapr_data.py`，600 场景 200 MB），深度图已升级为**沿器械长轴变化**（不是常量，验证见 setup.md；旧版留作消融对照），推理脚本 `run_wapr_kaggle.py` 已写，**等 Kaggle 免费 T4 跑数字**，步骤见 `notes/kaggle_w3_guide.md`。本地 MX450 仅 2 GB 显存跑不动，不租卡。
+- [ ] **W3 B2 选型 benchmark**：候选定为 **WAPR（ECCV 2026）**——FreeZeV2 无公开代码，弃用。数据已备好（`prepare_wapr_data.py`，两版深度各 600 场景），推理脚本已加固（4 种位姿约定自动择优、逐帧容错、中途落盘），**Kaggle 内核已推送、排队等 T4**。2026-11-18 已打通认证并修掉 4 个会白跑的配置坑，详见 setup.md「续二」。本地 MX450 仅 2 GB 显存跑不动，不租卡。
 - [ ] **W4–5 B2 集成**：8 视角参考图 + v5 推理 + Colab 微调
 - [ ] **W6–7 M 精化 + 四方法对比**：B1/B2/M/B3 同表，含鲁棒性曲线
 - [ ] **W8 真实数据**：实验室双目采集 + 近似标定 + 迁移 + 域差量化
@@ -114,10 +114,14 @@
 | `experiments/reconstruct/degrade.py` | W2 退化函数 + 已验证重建代码副本 | ✅ |
 | `experiments/reconstruct/benchmark_robust.py` | W2 全量退化批量评估 + 曲线 | ✅ |
 | `experiments/reconstruct/observability_probe.py` | W2 可观测性检查（f 自标定 / 长度法） | ✅ |
-| `experiments/reconstruct/prepare_wapr_data.py` | W3：v5 → WAPR 四文件场景，深度沿轴变化（含 gt.json） | ✅ |
+| `experiments/reconstruct/prepare_wapr_data.py` | W3：v5 → WAPR 场景（两版深度、world.json 外参、gt.json） | ✅ |
 | `experiments/reconstruct/verify_wapr_depth.py` | W3：用真值核对深度趋势（真值只核对、不生成） | ✅ |
-| `experiments/reconstruct/run_wapr_kaggle.py` | W3：Kaggle T4 上跑 WAPR 并出误差表 | ⏳ 等 GPU |
-| `notes/kaggle_w3_guide.md` | Kaggle 免费卡操作步骤（零花费） | ✅ |
+| `experiments/reconstruct/run_wapr_kaggle.py` | W3：跑 WAPR，4 种位姿约定自动择优、逐帧容错 | ✅ 待 GPU 结果 |
+| `experiments/reconstruct/report_w3.py` | W3：B1 / WAPR 两版 汇总成对照表 | ✅ |
+| `experiments/kaggle_kernel/run_w3.py` | W3：Kaggle 内核入口（冒烟→全量两版） | ⏳ 运行中 |
+| `experiments/kaggle_kernel/run_all.sh` | W3：打包→上传→推送→轮询→下载 一条命令 | ✅ |
+| `experiments/kaggle_kernel/kernel-metadata.json` | W3：T4 + 联网 + 挂载数据集 | ✅ |
+| `notes/kaggle_w3_guide.md` | Kaggle 操作说明（已被 run_all.sh 自动化取代） | ✅ |
 | `experiments/reconstruct/check_v4.sh` | v4 回归一键检查 | ✅ |
 | `experiments/legacy/` | 早期验证脚本 | 存档 |
 | `experiments/outputs/` | 图件与 CSV 产物 | — |

@@ -1,6 +1,6 @@
 {
-  "title": "WAPR scenes: v5 instrument 600 frames (axis-depth + const-depth)",
-  "id": "USERNAME/wapr-scenes",
+  "title": "WAPR scenes: v5 instrument 600 frames",
+  "id": "yeleewe/wapr-scenes",
   "licenses": [{"name": "CC BY-NC 4.0"}],
-  "description": "600 RGB-D scenes derived from synthetic v5 dVRK needle-driver stereo frames. Two variants: axis-varying depth and constant depth. Includes camera intrinsics, metric CAD mesh and ground-truth poses."
+  "description": "600 RGB-D scenes converted from synthetic v5 dVRK needle-driver stereo frames (320x240). Contains two depth variants (axis-varying and constant), camera intrinsics, camera extrinsics, metric CAD mesh (PLY, metres) and ground-truth poses. Used to benchmark WAPR as a 6D pose baseline."
 }

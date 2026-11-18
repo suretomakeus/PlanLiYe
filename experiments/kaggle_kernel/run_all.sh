@@ -1,57 +1,56 @@
 #!/usr/bin/env bash
-# W3 全自动：上传数据 → 推送内核 → 等跑完 → 下载结果
-# 前置条件：已经执行过一次 `kaggle auth login`（浏览器登录，只需一次）
+# W3 全自动：打包数据 → 上传数据集 → 推送内核(T4) → 等跑完 → 下载结果
+# 前置：~/.kaggle/access_token 已存在（已验证过）
 set -euo pipefail
 
 ROOT="$HOME/projects/PlanLiYe"
 KDIR="$ROOT/experiments/kaggle_kernel"
-UPLOAD="$ROOT/experiments/kaggle_upload"
+UP="$ROOT/experiments/kaggle_upload"
 PUSH="$ROOT/experiments/kaggle_kernel_push"
+DOWN="$ROOT/experiments/outputs/w3_kaggle"
 
-# 1. 用户名
-USER=$(/bin/sh -c 'kaggle config view' 2>/dev/null | grep -i username | awk '{print $2}' | head -1 || true)
-if [ -z "$USER" ]; then
-  read -rp "请输入 Kaggle 用户名: " USER
-fi
-echo "Kaggle 用户: $USER"
+USER_NAME="yeleewe"
+DS="$USER_NAME/wapr-scenes"
+KN="$USER_NAME/w3-wapr-baseline-on-v5-instrument"
 
-# 2. 准备数据集目录（硬链接，不重复占 400MB）
-rm -rf "$UPLOAD" "$PUSH"
-mkdir -p "$UPLOAD" "$PUSH"
-cp -al "$ROOT/experiments/outputs/wapr_scenes" "$UPLOAD/wapr_scenes"
-cp -al "$ROOT/experiments/outputs/wapr_scenes_const" "$UPLOAD/wapr_scenes_const"
-cp "$ROOT/experiments/reconstruct/run_wapr_kaggle.py" "$UPLOAD/run_wapr_kaggle.py"
-sed "s/USERNAME/$USER/g" "$KDIR/dataset-metadata.json" > "$UPLOAD/dataset-metadata.json"
+echo "== 1/6 打包数据（tar.gz，一个文件，避免上千小文件传得慢）=="
+rm -rf "$UP" "$PUSH"
+mkdir -p "$UP" "$PUSH"
+tar -czf "$UP/wapr_scenes.tar.gz" -C "$ROOT/experiments/outputs" wapr_scenes wapr_scenes_const
+cp "$ROOT/experiments/reconstruct/run_wapr_kaggle.py" "$UP/"
+cp "$KDIR/dataset-metadata.json" "$UP/"
+du -sh "$UP/wapr_scenes.tar.gz"
 
-cp "$KDIR/run_w3.py" "$PUSH/run_w3.py"
-cp "$KDIR/run_wapr_kaggle.py" "$PUSH/run_wapr_kaggle.py"
-sed "s/USERNAME/$USER/g" "$KDIR/kernel-metadata.json" > "$PUSH/kernel-metadata.json"
-
-# 3. 上传数据集（已存在则更新版本）
-echo "上传数据集..."
-if ! /bin/sh -c "kaggle datasets status $USER/wapr-scenes" >/dev/null 2>&1; then
-  /bin/sh -c "kaggle datasets create -p '$UPLOAD' --dir-mode zip"
+echo "== 2/6 上传数据集 =="
+if kaggle datasets files "$DS" >/dev/null 2>&1; then
+  echo "数据集已存在，创建新版本"
+  kaggle datasets version -p "$UP" -m "w3 update $(date +%m%d-%H%M)"
 else
-  /bin/sh -c "kaggle datasets version -p '$UPLOAD' --dir-mode zip -m 'w3 update'"
+  echo "新建数据集"
+  kaggle datasets create -p "$UP"
 fi
 
-# 4. 推送内核（自动触发运行）
-echo "推送内核..."
-/bin/sh -c "kaggle kernels push -p '$PUSH'"
+echo "== 3/6 推送内核（T4 显卡 + 联网）=="
+cp "$KDIR/run_w3.py" "$KDIR/kernel-metadata.json" "$PUSH/"
+kaggle kernels push -p "$PUSH" --accelerator NvidiaTeslaT4
 
-# 5. 等待完成
-SLUG="$USER/w3-wapr"
-for i in $(seq 1 90); do
-  STATUS=$(/bin/sh -c "kaggle kernels status $SLUG" 2>/dev/null || true)
+echo "== 4/6 等待运行（最多 4 小时）=="
+STATUS=""
+for i in $(seq 1 240); do
+  STATUS=$(kaggle kernels status "$KN" 2>&1 || true)
   echo "[$i] $STATUS"
   case "$STATUS" in
-    *completed*|*failed*|*error*) break ;;
+    *complete*|*error*|*failed*|*cancel*) break ;;
   esac
   sleep 60
 done
 
-# 6. 下载结果
-echo "下载结果..."
-mkdir -p "$ROOT/experiments/outputs/w3_kaggle"
-/bin/sh -c "kaggle kernels output $SLUG -p '$ROOT/experiments/outputs/w3_kaggle' -w"
-echo "完成。结果在 $ROOT/experiments/outputs/w3_kaggle"
+echo "== 5/6 日志尾部 =="
+kaggle kernels logs "$KN" 2>&1 | tail -60 || true
+
+echo "== 6/6 下载产物 =="
+mkdir -p "$DOWN"
+kaggle kernels output "$KN" -p "$DOWN" -o || echo "（没有可下载的产物）"
+ls -la "$DOWN" || true
+
+echo "完成。状态：$STATUS"
