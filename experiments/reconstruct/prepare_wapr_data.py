@@ -4,9 +4,10 @@ prepare_wapr_data.py — 把 v5 的图转成 WAPR 要的四文件格式
 WAPR（ECCV 2026）每个场景目录需要：
   rgb.png / depth.npy / camera.json / objects.json + models/*.ply
 
-我们的深度图是简化的：把质心视差算出的深度 Z 填到器械 mask 上，背景填 0。
-这是因为我们原来的方法只算一个标量深度；WAPR 拿它当初始深度，再用 CAD 网格精化。
-这个简化要在报告里写明。
+深度图：沿着 B1 从图像反推的 3D 中心线（C + 长轴 ax），给每个 mask 像素算一个
+不同的深度，反映斜杆两端约几厘米的深度差。C 和 ax 都来自图像，不是真值。
+真值 gt.json 只用于事后核对趋势，绝不参与深度生成。
+CAD 网格不参与生成深度图——它只在 WAPR 推理时用于位姿精化。
 
 用法：
   python prepare_wapr_data.py --seq seq_00     # 先转 100 帧试
@@ -23,6 +24,34 @@ ROOT = os.path.expanduser("~/projects/PlanLiYe")
 DATA = f"{ROOT}/data/v5"
 OUT = f"{ROOT}/experiments/outputs/wapr_scenes"
 MESH_SRC = f"{ROOT}/assets/instrument_needle_driver.obj"
+
+
+def depth_along_axis(mask, C, A, Z, meta):
+    """沿 3D 中心线算逐像素深度；中心线是图像反推的，不是真值。
+    对像素 (u,v)，在直线 P(t)=C+t*A 上找投影落在 (u,v) 的点，取它的 Z。
+    解不出来或深度超出 [0.2, 1.0] m 时退回质心深度 Z。
+    """
+    f = meta["f"]
+    cx, cy = meta["res"][0] / 2, meta["res"][1] / 2
+    camL = np.array(meta["camL_pos"])
+    R = np.array(meta["right"]); U = np.array(meta["up"]); F = np.array(meta["forward"])
+    d0 = C - camL
+    z0 = d0 @ F; x0 = d0 @ R; y0 = d0 @ U
+    az = A @ F; ax = A @ R; ay = A @ U
+
+    depth = np.zeros(mask.shape, dtype=np.float32)
+    ys, xs = np.nonzero(mask)
+    u = xs.astype(float); v = ys.astype(float)
+    cu = (u - cx) * az - f * ax
+    ru = f * x0 - (u - cx) * z0
+    cv = (cy - v) * az - f * ay
+    rv = f * y0 - (cy - v) * z0
+    denom = cu ** 2 + cv ** 2
+    t = np.where(denom > 1e-12, (cu * ru + cv * rv) / np.maximum(denom, 1e-12), 0.0)
+    z = z0 + t * az
+    ok = (z > 0.2) & (z < 1.0) & np.isfinite(z)
+    depth[ys, xs] = np.where(ok, z, Z).astype(np.float32)
+    return depth
 
 
 def main():
@@ -70,8 +99,7 @@ def main():
             if reason != "" or Z is None:
                 continue  # 跳过这一帧，371 帧全有效时不会发生
             mask = silhouette(imgL, bgL, meta["thresh"])
-            depth = np.zeros(mask.shape, dtype=np.float32)
-            depth[mask] = np.float32(Z)
+            depth = depth_along_axis(mask, C, A, Z, meta)
 
             scene = f"{OUT}/{seq}/frame_{i:04d}"
             os.makedirs(scene, exist_ok=True)

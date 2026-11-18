@@ -6,8 +6,10 @@
 ## 第 1 步：把数据传到 Kaggle（只做一次）
 
 1. 打开 Kaggle → 右上角 **Add Data** → **New Dataset**
-2. 把本地这个文件夹整个上传：
-   `experiments/outputs/wapr_scenes/`（600 帧，约 200 MB）
+2. 把本地这两个文件夹**都**上传（都放进同一个数据集）：
+   - `experiments/outputs/wapr_scenes/`　新版：深度沿器械长轴变化（推荐）
+   - `experiments/outputs/wapr_scenes_const/`　旧版：深度是常量（用来做对比）
+   每个 600 帧、约 200 MB，合计 400 MB
 3. 数据集名字填 `wapr-scenes`，创建
 4. 新建 Notebook → 右上角 **Settings** → Accelerator 选 **GPU T4 x2 或 x1**（选 x1 省额度）
 5. 左侧 **Add Data** → 把自己刚建的 `wapr-scenes` 加上
@@ -49,6 +51,16 @@
 ```
 
 跑完会在 `/kaggle/working/` 下生成 `w3_wapr_frames.csv` 和 `w3_wapr_summary.json`，下载回来放进 `experiments/outputs/`。
+
+**第 5 格（可选，消融）：用旧版常量深度再跑一次，看深度质量到底重不重要**
+
+```python
+!mkdir -p /kaggle/working/const
+!python run_wapr_kaggle.py --scenes /kaggle/input/wapr-scenes/wapr_scenes_const --out /kaggle/working/const
+```
+
+> 这次结果写到 `/kaggle/working/const/`，不会覆盖新版。两组 summary 数字一对比，
+> 就能回答"沿轴变化的深度到底有没有用"，这本身就是论文里可以写的一小格消融。
 
 ## 第 3 步：把结果告诉我
 
