@@ -1,0 +1,12 @@
+{
+  "id": "USERNAME/w3-wapr",
+  "title": "W3: WAPR baseline on v5 instrument",
+  "code_file": "run_w3.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "gpu": "t4",
+  "enable_internet": true,
+  "dataset_sources": ["USERNAME/wapr-scenes"]
+}
