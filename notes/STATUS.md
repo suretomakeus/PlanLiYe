@@ -1,6 +1,6 @@
 # STATUS —— 4.2 双目 6DoF 位姿重建
 
-> 最后更新：2026-11-18 ｜ 本文件是唯一进度真相源，每轮 session 收尾更新
+> 最后更新：2026-11-19 ｜ 本文件是唯一进度真相源，每轮 session 收尾更新
 > 原理讲解（面向新手，图文 + 交互）：`docs/explainer.html`
 > 需求与误差预算见 `notes/requirements_4.2.md`（场景 / 指标 / 数据规格都从那里推）
 > 环境搭建与逐日实现日志见 `notes/setup.md`
@@ -12,7 +12,7 @@
 - **v5 真实器械（主基线）**：位置 0.19 cm / 长轴 1.01°（median 0.18 cm / 0.79°），600 帧全有效，成功@2cm&5° 99.8%
 - **v4 方块（回归测试集）**：位置 0.78 cm / 长轴 0.97°——每次改代码先跑它，数字变了就是 bug
 
-下一阶段：W3 进行中——B2 选 WAPR（ECCV 2026），600 帧输入数据已备好，等 Kaggle 免费 T4 跑出数字。
+下一阶段：W3 已完成——B2 选 WAPR（ECCV 2026），已在 Kaggle 免费 T4 上跑完 600 帧：**位置 0.31 cm / 长轴 0.89°，成功率 100%**（B1 是 0.18 cm / 0.79°），详见下方 W3 小节。
 
 ## 已验证数字
 
@@ -27,6 +27,20 @@
 | ATE / 单帧 | 0.21 cm / 26.8 ms |
 
 产物：`outputs/b1_v5_frames.csv`、`b1_v5_summary.json`、`b1_v5_error_hist.png`、`b1_v5_error_trace.png`
+
+### v5 真实器械 · B2 WAPR（Kaggle 免费 T4，600 帧，`report_w3.py`）
+
+| 方法 | 位置中位 / P95 | 长轴中位 / P95 | 成功@2cm&5° | ms/帧 |
+|---|---|---|---|---|
+| B1 几何基线 | **0.18** / **0.36** cm | 0.79 / 2.63° | 99.8% | **26.8** |
+| WAPR + 沿轴深度 | 0.31 / 0.56 cm | **0.89** / **2.32°** | **100%** | 679 |
+| WAPR + 常量深度（消融） | 53.93 / 93.05 cm | 35.51 / 47.01° | 0% | 693 |
+
+- 位姿约定 `direct_ydown`（y 轴翻转 + 物体→相机）。同数据另外 3 种组合是 12–48 cm / 43–70°，差了一个数量级以上，说明这组约定是真对的，不是碰巧挑出来的。
+- 分序列位置中位：seq_00 0.18 / seq_01 0.48 / seq_02 0.24 / seq_03 0.32 / seq_04 0.30 / seq_05 0.30 cm，6 条序列全部有效 100/100 帧。
+- **深度来源必须写清楚**：深度图是 B1 从图像反推的 3D 中心线逐像素生成的，既不是真值、也不是真实深度相机。所以这组数字的含义是「B1 给的深度 + WAPR 精化」，不是「WAPR 独立从传感器深度出发」。真正比"方法上限"时要注意这一点。
+- 消融结论：把深度换成常量 0.4437 m 后，位置误差从 0.31 cm 崩到 53.9 cm（自选最不坏的约定也有 47.8 cm）。**WAPR 对深度图的"三维形状"极敏感**，深度必须沿器械长轴变化，不能用一个数糊满。
+- 产物：`outputs/w3_kaggle/`（`w3_summary_new.json` / `w3_summary_const.json` / `w3_frames_*.csv` / 完整日志）、汇总 `outputs/w3_compare.json`
 
 ### v4 方块 · 回归测试集（`python reconstruct_6dof.py`）
 
@@ -91,12 +105,18 @@
 - [x] **B1 正式基线**：真实器械 v5，6×100 帧，0.19cm / 1.01°，成功 99.8%
 - [x] **W2 退化台架**：`experiments/reconstruct/degrade.py` + `benchmark_robust.py`（遮挡/噪声/模糊/降采样/内参扰动，作用在渲染图上）
 - [x] **W2 可观测性实验（go/no-go）**：f 自标定不可行；长度法补遮挡不行 → M 走网格模型化（`observability_probe.py`）
-- [ ] **W3 B2 选型 benchmark**：候选定为 **WAPR（ECCV 2026）**——FreeZeV2 无公开代码，弃用。数据已备好（`prepare_wapr_data.py`，两版深度各 600 场景），推理脚本已加固（4 种位姿约定自动择优、逐帧容错、中途落盘），**Kaggle 内核已推送、排队等 T4**。2026-11-18 已打通认证并修掉 4 个会白跑的配置坑，详见 setup.md「续二」。本地 MX450 仅 2 GB 显存跑不动，不租卡。
+- [x] **W3 B2 选型 benchmark**：**WAPR（ECCV 2026）已在 Kaggle 免费 T4 上跑完 600 帧**——位置 0.31 cm / 长轴 0.89°、成功率 100%（B1 是 0.18 cm / 0.79°）。结论：WAPR 比 B1 位置差约 1.7 倍、长轴略好、单帧慢 25 倍；**但它的深度图是从 B1 反推的，所以这只是"B1+WAPR 精化"，不是 WAPR 独立能力**。常量深度消融直接崩到 53.9 cm，证明深度必须沿轴变化。坑与步骤见 setup.md「2026-11-19」节。
 - [ ] **W4–5 B2 集成**：8 视角参考图 + v5 推理 + Colab 微调
 - [ ] **W6–7 M 精化 + 四方法对比**：B1/B2/M/B3 同表，含鲁棒性曲线
 - [ ] **W8 真实数据**：实验室双目采集 + 近似标定 + 迁移 + 域差量化
 - [ ] **W9 离线 demo**：双目视频 → 轨迹 + 误差曲线
 - [ ] **W10 报告**
+
+### 待办（非主线，先记着别展开）
+
+- WAPR 换「真值深度」再跑一次，量化「B1 深度」与「理想深度」差多少（能说明 B2 的上限在哪）
+- WAPR 在 W2 退化数据上跑一轮，和 B1 的鲁棒性曲线同图比
+- Kaggle 每次新开局都要重装 GL 库 + 下权重（约 1.5 分钟），如要频繁跑可以把权重存成 Kaggle 数据集挂载
 
 ## 文件地图
 
@@ -116,9 +136,9 @@
 | `experiments/reconstruct/observability_probe.py` | W2 可观测性检查（f 自标定 / 长度法） | ✅ |
 | `experiments/reconstruct/prepare_wapr_data.py` | W3：v5 → WAPR 场景（两版深度、world.json 外参、gt.json） | ✅ |
 | `experiments/reconstruct/verify_wapr_depth.py` | W3：用真值核对深度趋势（真值只核对、不生成） | ✅ |
-| `experiments/reconstruct/run_wapr_kaggle.py` | W3：跑 WAPR，4 种位姿约定自动择优、逐帧容错 | ✅ 待 GPU 结果 |
-| `experiments/reconstruct/report_w3.py` | W3：B1 / WAPR 两版 汇总成对照表 | ✅ |
-| `experiments/kaggle_kernel/run_w3.py` | W3：Kaggle 内核入口（冒烟→全量两版） | ⏳ 运行中 |
+| `experiments/reconstruct/run_wapr_kaggle.py` | W3：跑 WAPR，4 种位姿约定自动择优、逐帧容错 | ✅ 已跑 600 帧 |
+| `experiments/reconstruct/report_w3.py` | W3：B1 / WAPR 两版 汇总成同约定对照表 | ✅ |
+| `experiments/kaggle_kernel/run_w3.py` | W3：Kaggle 内核入口（装依赖→修渲染→冒烟→全量两版） | ✅ |
 | `experiments/kaggle_kernel/run_all.sh` | W3：打包→上传→推送→轮询→下载 一条命令 | ✅ |
 | `experiments/kaggle_kernel/kernel-metadata.json` | W3：T4 + 联网 + 挂载数据集 | ✅ |
 | `notes/kaggle_w3_guide.md` | Kaggle 操作说明（已被 run_all.sh 自动化取代） | ✅ |

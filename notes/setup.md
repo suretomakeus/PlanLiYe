@@ -146,3 +146,25 @@ source ~/.bashrc
 - 内核流程（`experiments/kaggle_kernel/run_w3.py`）：装 wapr → bootstrap → **3 帧冒烟，成功才跑全量** → 沿轴版 → 常量版；每步打印返回码和耗时，失败打印完整 traceback。
 - 坑：内核 slug 由 `title` 决定。`id` 写的是 `w3-wapr`，但 title 生成的实际 slug 是 `w3-wapr-baseline-on-v5-instrument`，用错 slug 查状态会报无权限。已把 metadata 的 id 对齐到后者。
 - 现状：数据集 `yeleewe/wapr-scenes` 已创建（ready），内核已推送，**在排队等 T4**。数字待补。
+
+
+## 2026-11-19 W3 跑通：WAPR 在 Kaggle T4 上出数字 ✅
+
+- 结果（600 帧全有效，位姿约定 `direct_ydown`）：
+  - WAPR + 沿轴深度：位置中位 **0.31 cm** / P95 0.56 / 最大 1.03；长轴中位 **0.89°** / P95 2.32 / 最大 4.69；成功@2cm&5° **100%**；679 ms/帧
+  - WAPR + 常量深度（消融）：位置中位 53.93 cm / P95 93.05；长轴 35.51°；成功 0%
+  - 对照 B1：0.18 cm / 0.79°，26.8 ms/帧
+  - 分序列位置中位：0.18 / 0.48 / 0.24 / 0.32 / 0.30 / 0.30 cm
+- 怎么验证的：① Kaggle 内核跑完状态 COMPLETE，6 个产物下载回本地 ② 没有只信脚本写的 summary，另写脚本直接读 CSV 重算一遍，中位/P95/最大/成功率完全一致 ③ 位姿约定不是勉强择优：`direct_ydown` 是 0.31 cm，其余三种是 12.4 / 47.6 / 45.9 cm、长轴 43–70°，差一个数量级 ④ v4 回归 `check_v4.sh` 仍是 0.8 cm / 1.0°，没被改坏 ⑤ Kaggle 用量 0.34 h（30 h 额度里）
+- 关键解读（写报告必须带上）：**深度图是 B1 从图像反推的中心线生成的，不是真值，也不是真实深度相机**。所以这组数字的含义是「B1 给的深度 + WAPR 精化」，不是「WAPR 独立从传感器深度出发」。这也解释了为什么位置只比 B1 差一点：WAPR 拿到的深度里已经含了 B1 的答案。
+- 消融解读：常量深度把误差从 0.31 cm 打到 53.9 cm（连它自选最不坏的约定也有 47.8 cm）。说明 WAPR 吃的深度必须带「三维形状」，用一个质心深度糊满整个 mask 不行。反过来说，11-18 那次「沿轴深度升级」是必要的，不是锦上添花。
+- 耗时账（内核里每步实测）：pip install wapr 7 s → 下权重 4 s → apt 装 OpenGL 开发库 40 s → apt 装 libnvidia-gl-580 25 s → 3 帧冒烟 53 s（含现场编译渲染模块）→ 沿轴版 600 帧 413 s → 常量版 600 帧 421 s。合计约 16 分钟 GPU。
+- 5 个坑（每个都会让整轮白跑）：
+  1. **数据集路径不能写死**。Kaggle 会把上传的 tar.gz 自动解开，而且多套一层，实际是 `/kaggle/input/wapr-scenes/wapr_scenes/wapr_scenes/seq_00`。改成在 `/kaggle/input` 下按「目录名 + 是否有 seq_00」自动搜。第一版写死路径，白等了一晚上排队——教训：**推之前先在本地把数据集下载下来看真实结构**。
+  2. **镜像缺 OpenGL 开发库**。WAPR 第一次运行要用 CMake+nvcc 现场编译渲染模块，报 `Could NOT find OpenGL`。装 `libglvnd-dev libglx-dev libopengl-dev libgl1-mesa-dev libglu1-mesa-dev libegl1-mesa-dev` 后编译通过（14/14 目标全部链接成功）。
+  3. **镜像里只有 Mesa 软件 GL，没有显卡的 EGL**。编译过了但运行报 `EGL error: eglGetDisplay`；改用软件渲染能建出上下文，但 llvmpipe 最高只支持 **GLSL 4.50**，WAPR 着色器要 **4.60**，直接顶死。真正解法是 `apt install libnvidia-gl-580`（匹配内核模块 580.x），装完 `libEGL_nvidia.so.0` 和 `10_nvidia.json` 都出现，GL 4.6 正常。
+  4. **nvdiffrast 装不上**：`pip install git+...` 报 "Getting requirements to build wheel did not run successfully"，因为 pip 的构建隔离目录里看不到 torch。加 `--no-build-isolation` 才行（本次靠坑 3 的解法通关，没用上它，但已写成兜底）。
+  5. **内核推送目录里的附加文件在 Kaggle 上看不到**。把 `run_wapr_kaggle.py` 和内核脚本放一起推，实际跑的却是数据集里那份旧副本（traceback 路径暴露了）。所以**改运行器必须同时更新数据集版本**。
+- 顺带踩到但和结果无关：`kaggle kernels logs` 在内核运行期间返回空，只有跑完才推日志——"没日志"不等于"没在跑"；PowerShell 会吃掉 WSL 命令里的 `$` 和反引号，带循环/变量的命令要写成脚本文件再执行。
+- 代码改动：`run_w3.py` 重写（自动找数据、渲染器逐级降级、逐步骤日志）；`run_wapr_kaggle.py` 加 `to_np`（WAPR 可能返回 GPU 张量，直接 `np.asarray` 会炸）；`report_w3.py` 改成两个变体用**同一个**约定比较（否则常量版会自动挑"最不坏"的约定，消融就不是同口径）。
+- 产物：`experiments/outputs/w3_kaggle/`（两个 summary、三个 CSV、完整日志）、`experiments/outputs/w3_compare.json`
