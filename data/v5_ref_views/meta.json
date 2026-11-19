@@ -1,0 +1,24 @@
+{
+  "res": [
+    320,
+    240
+  ],
+  "f": 207.84609690826528,
+  "fov": 60,
+  "n_views": 8,
+  "mesh": "/home/ly17727/projects/PlanLiYe/assets/instrument_needle_driver.obj",
+  "object_pose": {
+    "pos": [
+      0.0006032786332070827,
+      -0.1958366334438324,
+      0.14878611266613007
+    ],
+    "quat_wxyz": [
+      0.9972833395004272,
+      -0.0038366003427654505,
+      -0.07355974614620209,
+      0.0004266224568709731
+    ]
+  },
+  "note": "\u5668\u68b0\u56fa\u5b9a\u5728\u5de5\u4f5c\u4f4d\u59ff\uff0c\u76f8\u673a\u7ed5\u884c 8 \u4e2a\u65b9\u4f4d\uff1b\u5916\u89c2/\u8ddd\u79bb/\u5206\u8fa8\u7387\u4e0e v5 \u91c7\u96c6\u4e00\u81f4"
+}
