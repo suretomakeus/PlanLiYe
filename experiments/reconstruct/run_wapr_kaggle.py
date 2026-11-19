@@ -50,6 +50,13 @@ def ang_err(a, b):
     return float(np.degrees(np.arccos(np.clip(abs(a @ b), -1, 1))))
 
 
+def to_np(x):
+    """WAPR 可能返回 GPU 上的 torch 张量，直接 np.asarray 会报错，先搬回 CPU"""
+    if hasattr(x, "detach"):
+        x = x.detach().cpu().numpy()
+    return np.asarray(x, dtype=float)
+
+
 def default_out():
     if os.path.isdir("/kaggle/working"):
         return "/kaggle/working"
@@ -170,7 +177,7 @@ def main():
                 rgb, depth, K, pose_mesh, diameter_m,
                 bbox_xywh=None, mask=mask)
 
-            pose = np.asarray(res["pose_4x4"], float)
+            pose = to_np(res["pose_4x4"])
             gt = json.load(open(f"{sd}/gt.json"))["instr1"]
             meta = json.load(open(f"{sd}/world.json"))
             for name, flip_y, invert in CONVENTIONS:
