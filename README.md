@@ -1,110 +1,139 @@
-# PlanLiYe —— 项目总览 / AI 接手首页
+# PlanLiYe
 
-> 一句话：**从一段双目视频里，在器械可能被遮挡、相机标定不准的情况下，算出手术器械的三维位置和朝向，并给出可量化的操作轨迹。**
->
-> **⛔ 一切按 `PlanLiYe.docx` 来**：它是唯一的要求准绳，做什么 / 达标线 / 下一步都按它判定；
-> 本文件和其他整理文档只是现状说明，**不得另立标准**。任务书逐字全文见 `HANDOFF.md` 1.1 节。
-> 正式提案 `AIR5050_Project_Proposal_226040474_LiYe.docx` 补三配置与验收线。
->
-> **给接手的 AI**：先读 `AGENTS.md`（协作规则）→ `HANDOFF.md`（现状 + 项目逻辑 + 用户偏好）
-> → `PlanLiYe.docx` 原文（1.1 节有逐字全文）→ `notes/STATUS.md`（过程记录）。
-> **再读** `ROADMAP.md`（后续改进方向 / 复盘痛点 / 决策闸门；用户 2026-11-29 指定新建，**导师未拍板前禁止开工**）。
-> **不要为交接另建文件**，要求、结论一律写进项目已有文件。
+从双目视频恢复手术器械的三维位姿与尖端轨迹，为新手医生的操作打分提供量化依据。仓库里保存了全部代码、数据、位姿归档和结果，不需要重新跑 GPU 就能查看结论。
 
----
+任务要求以仓库根的 `PlanLiYe.docx` 和 `AIR5050_Project_Proposal_226040474_LiYe.docx` 为准。本文档只记录现状与复现方法。早期说明放在 `docs/archive/`，其中 `HANDOFF.md` 含任务书逐字全文和历次讨论，`ROADMAP.md` 记录改进计划的来龙去脉。
 
-## 1. 现在的状态（2026-11-29，全部跑完了）
+## 1. 项目简介与任务要求
 
-| 配置 | 做法 | 干净档结果 | 状态 |
-|---|---|---|---|
-| **B1** | 双目几何基线：视差算深度、轮廓算长轴 | **0.18 cm / 0.79°**，99.8% | 已完成，这套仿真里的天花板 |
-| **B2** | FoundationPose 参考图模式，8 张参考视图、**不给 CAD** | 0.53 cm / 1.87°，97.8% | 600 帧全跑通 |
-| **M** | B2 + 双目 / 几何 / 时域约束精化 | 0.26 cm / 0.75°，100% | ⚠️ **链路基准，口径待修正**，不能写成「M 更鲁棒」 |
+- 目标：在事前不给器械 CAD 模型的条件下，输入双目视频和 8 张带 mask 的参考图，估计 dVRK Large Needle Driver（杆长 12.93 cm）每帧的 6DoF 位姿、尖端位置和杆的朝向，再输出整段轨迹的运动指标。
+- 验收指标：位置中位误差 ≤ 1.5 cm、P95 ≤ 2 cm；长轴方向误差 ≤ 5°（90% 的帧）。同时报告遮挡和相机内参偏差下的表现。
+- 成功率的定义：逐帧同时满足位置 ≤ 2 cm 且长轴 ≤ 5° 的比例，不要与验收指标混用。
+- v5 仿真数据：6 条序列 × 100 帧，30 fps 等效，320×240，FOV 60°，焦距 f ≈ 207.85，双目基线 0.06 m，8 视角参考图。
+- 任务书的研究内容 4（医生打分）和 5（机器人复现）尚未开始。
 
-- 17 档退化对比也跑完了：噪声 / 模糊 / 降采样下 M 稳得住；遮挡 40% 是有限提升（1.98 cm 贴着 2 cm 闸门）；f ±20%、主点 ±10 px **谁都没辙**。
-- 验收线（位置中位 ≤1.5 cm、P95 ≤2 cm、90% 帧 ≤5°）**只在干净档通过**。
-- 三配置表和 M 口径更正详见 `HANDOFF.md` 第 2、3 节。**现在没有必须跑的实验**，不要主动重推 Kaggle / GPU。
-- WAPR（ECCV 2026）不是 B2，只是开源方法选型证据；B3 需 CAD，已降级为上界对照，都不进主表。
+## 2. 关键目录与脚本
 
----
+- `data/v5/`：主数据集，6 序列 × 100 帧，左右目 RGB、真值位姿 json、空背景图、`meta.json`。
+- `data/v5_ref_views/`：8 张带 mask 的参考视图（B2 用）。`data/v5_depth/`：真值深度（采集了，B2/M 未用）。`data/v5_annotations/`：尖端标注。
+- `experiments/collect/collect_data_v5.py`：v5 采集脚本（Genesis 仿真 + 真值）。
+- `experiments/reconstruct/`：核心代码。
+  - B1：`evaluate_baseline.py`、`degrade.py`、`benchmark_robust.py`。
+  - B2：`prepare_b2_data.py`、`run_b2_foundationpose.py`、`report_b2.py`、`finalize_b2.py`。
+  - M：`run_m_refine.py`、`report_m.py`；退化对比：`run_degraded_three_way.py`。
+  - 轨迹与可视化：`extract_motion_metrics.py`、`make_demo_visuals.py`。
+  - 回归：`reconstruct_6dof.py`、`check_v4.sh`（v4 方块基线）。
+- `experiments/kaggle_kernel/`：Kaggle 正式文件 `run_b2.py`、`run_all_b2.sh`、`watch_b2.py`、`check_b2_preflight.py`、`download_b2_poses.py`、`b2_config.lock.json`（三份 runner 的 md5 记录）。
+- `experiments/outputs/`：结果目录。
+  - `b2_kaggle_v5_locked/ob_in_cam/`：600 帧 B2 位姿归档（后续一律读这里）。
+  - `m_poses/ob_in_cam/`：600 帧 M 精化位姿。
+  - `b2_report/`、`m_report/`、`degraded/`：指标、逐帧误差、报告、曲线；`m_report/` 另含轨迹描述子与演示文件。
+- `notes/`：逐轮记录 `STATUS.md`、要求对照 `requirements_alignment.md`、术语 `concepts.md`。`docs/explainer.html` 是图文讲解。
 
-## 2. 要求（来自提案，不可自行改写）
+## 3. 当前阶段结果
 
-- **输入**：双目视频 + 近似相机模型 + **4–8 张带 mask 的参考视图**（部署时不给 CAD）
-- **输出**：每帧尖端位置 + 杆方向 + 完整位姿 + 有效标志；序列级轨迹与运动描述子
-- **验收线**：位置中位 ≤ 1.5 cm，P95 ≤ 2 cm，90% 帧 ≤ 5°
-- **鲁棒性**：遮挡 40% 仍输出且不跳变；f ±20%、主点 ±10 px 弱标定测试
-- **部署指标**：延迟 / 吞吐 / 峰值显存
-- **任务书还要求**：给新手医生打分提供量化依据、轨迹量化指标、最终 Sim2Real（研究内容 4–5 **尚未开始**）
+### 3.1 干净档 600 帧对比
 
----
+统一按 `direct_ydown` 方向约定计算；成功率见第 1 节定义。
 
-## 3. 目录说明
+| 配置 | 位置中位 cm | 位置 P95 cm | 长轴中位 ° | 尖端 P95 cm | 成功率 | ms/帧 |
+|---|---|---|---|---|---|---|
+| B1 双目几何基线 | 0.18 | 0.36 | 0.79 | — | 99.8% | 26.8 |
+| B2 FoundationPose（8 视角、无 CAD） | 0.53 | 1.09 | 1.87 | 13.82（未消歧） | 97.8% | 4694 |
+| M = B2 + 几何/时域精化 | 0.26 | 0.40 | 0.75 | 0.52 | 100% | 109 |
 
-| 路径 | 作用 |
-|---|---|
-| `HANDOFF.md` | **接手主文档**：现状 / 项目逻辑 / 用户偏好 / 任务书全文 / 换机器接手 |
-| `AGENTS.md` | 给 AI 的协作规则与 Git 工作节奏 |
-| `notes/STATUS.md` | 逐轮过程记录（唯一进度真相源） |
-| `notes/requirements_alignment.md` | 要求 ↔ 现状 ↔ 缺口 |
-| `notes/concepts.md` / `docs/explainer.html` | 术语人话解释 / 图文讲解 |
-| `data/v5` | **主数据集**：6 序列 × 100 帧，左目 RGB + 真值位姿 json + 空背景图 |
-| `data/v4` | 方块回归测试集，数字不许改坏 |
-| `data/v5_depth` / `v5_ref_views` / `v5_annotations` | 真值深度 / few-shot 参考视图 / 尖端标注 |
-| `assets/` | 器械 CAD 网格与预览图 |
-| `experiments/collect/` | 造数据（`collect_data_v5.py` 是主采集脚本） |
-| `experiments/reconstruct/` | 重建与评估：`evaluate_baseline.py`（B1）、`reconstruct_6dof.py`（v4 回归）、`degrade.py`、`check_v4.sh` |
-| 同上 · B2/M 全套 | `prepare_b2_data.py`、`run_b2_foundationpose.py`、`report_b2.py`、`finalize_b2.py`、`run_m_refine.py`、`report_m.py`、`run_degraded_three_way.py`、`extract_motion_metrics.py`、`make_demo_visuals.py` |
-| `experiments/kaggle_kernel/` | Kaggle 正式文件：`run_b2.py`、`run_all_b2.sh`、`watch_b2.py`、`check_b2_preflight.py`、**`b2_config.lock.json` 配置锁** |
-| `experiments/outputs/` | 全部结果：`b2_kaggle_v5_locked/`（600 帧 B2 位姿归档）、`m_poses/`、`b2_report/`、`m_report/`、`degraded/`、`b1_v5_frames.csv` |
-| `experiments/scratch/`、`outputs/b2_data/`、`outputs/b2_degraded_data/` | 大体积可再生中间数据，**不进 Git**，重建入口见 `HANDOFF.md` 第 11 节 |
+B1 在干净仿真里最准。B2 的意义是在不给 CAD 的条件下用 8 张参考图跑通 600 帧，不是赢过 B1。B2 峰值显存 2.53 GiB；WAPR（ECCV 2026）只是方法选型证据，B3 需要 CAD，两者都不进这张主表。
 
----
+### 3.2 两个关键技术点
 
-## 4. 怎么跑（包管理 / 启动 / 回归）
+- B2 网格：官方 BundleSDF NeRF 在本环境不可用，改用 8 张参考视图反投影融合（Poisson；没有 open3d 时用 PCA 圆柱替代），并用深度中位数剔除背景。重建杆长 12.81 cm（真值 12.93 cm），尺寸检查范围 0.05–0.25 m。
+- M 的尖端消歧：细杆圆柱有 180° 头尾歧义，B2 有 112/600 帧认反，尖端 P95 13.82 cm。M 用「钳口端更细」的端点宽度加帧间滑动多数票定住方向，P95 降到 0.52 cm。这一步与图像退化、初值是否干净无关。
 
-- **Python 依赖**（pip）：`numpy`、`scipy`、`Pillow`、`matplotlib`、`plotly`、`imageio-ffmpeg`、`kaggle`。
-  WSL 侧历史环境是 `conda activate genesis`；Windows 侧是 Python 3.13 + pip。
-- **本机（WSL Ubuntu-26.04）**：
-  ```bash
-  source ~/miniconda3/etc/profile.d/conda.sh && conda activate genesis
-  cd ~/projects/PlanLiYe/experiments/reconstruct
-  bash check_v4.sh                 # 回归：v4 基线约 0.8 cm / 1.0°（精确值见 notes/STATUS.md）
-  python report_b2.py --b2 <poses_dir> --out <out_dir>   # 同口径评估任意位姿目录
-  ```
-- **WorkBuddy / Windows 沙箱**：`wsl.exe` 被禁用，走 UNC 路径
-  `//wsl.localhost/Ubuntu-26.04/home/ly17727/projects/PlanLiYe` + Windows Python。
-  `check_v4.sh` 字面跑不了，等价用 Windows Python 跑 `reconstruct_6dof.py` 核对基线。
-- **只重出表与图**（不重跑实验）：`python experiments/reconstruct/run_degraded_three_way.py --report-only`
-- **绝对不要**：上 GPU 重推内核、改三份 runner 不同步、把 `noise:20` 的 fallback 当成绩、顺手换真值深度。
+### 3.3 退化测试边界
 
----
+17 档 × 600 帧，完整数据在 `experiments/outputs/degraded/`。
 
-## 5. 换机器 / 换 AI 的接手流程（Git 节奏）
+- 画质退化：噪声 10 时 B1 0.37 cm / 70.2%、M 0.26 cm / 100%；模糊 5 时 B1 0.55 cm / 79.7%、M 0.31 cm / 100%；降采样 4 时 B1 0.47 cm / 69.8%、M 0.27 cm / 100%。
+- 遮挡 40%：B1 2.44 cm / 0%，M 1.98 cm / 56.5%，去掉干净初值的 M- 2.06 cm / 28%。
+- 内参误差：焦距 ±20% 时 M 为 2.78 / 3.65 cm、成功率 0%；主点 ±10 px 时 2.98 / 2.81 cm、0%。所有方法在这一档都不达标。
+- 噪声 σ=20：B1 的 600 帧观测全部失效，M 的 600 帧退回干净 B2 位姿，表里记 `—`，不计入成绩。
+- 结论要分层写：图像变糊时 M 确实稳；遮挡只是有限改善；内参错了谁都救不回。
 
-私有仓库 `https://github.com/suretomakeus/PlanLiYe.git`，分支 `main`。
+### 3.4 轨迹后处理与可视化
+
+- 去翻转：逐帧连续锁定，只改 6 帧（seq_02 1 帧、seq_04 连续 5 帧），残留翻转清零；最大帧间步长从 13.10 cm 降到 0.19 cm。
+- 平滑：Savitzky-Golay，`window_length=11`、`polyorder=2`，固定参数不调。
+- 效果：路径总长从 11–38 cm 降到 3.51–6.04 cm（真值 2.77–4.17 cm），平均转角 28.1–42.8°，相对真值的尖端误差中位 0.21–0.34 cm。
+- 产物：`experiments/outputs/m_report/` 下的 `motion_descriptors.md/json`、`m_trajectory_3d.png`、`seq_00_visual.gif`、`seq_00_demo_3panel.mp4`（100 帧、20 fps、1500×500）、`seq_00_demo_3d.html`（离线可拖拽）。
+- 投影统一用 `direct_ydown`：第 0 帧杆身 51 个采样点到器械 mask 的中位距离 0.4 px；换成 y 朝上会偏 69.4 px。
+
+## 4. 已知问题与实验局限
+
+- 仿真轨迹太保守。`collect_data_v5.py` 用 vel 噪声 1e-4（约 0.3 mm/帧）的随机游走，加 6 cm 的 `np.clip` 活动范围，真值 100 帧路径只有 2.77–4.17 cm、跨度约 1 cm。相对 12.93 cm 杆长和毫米级系统误差，信噪比偏低。相机距器械约 45 cm、视野约 69×52 cm，足以支持 10–15 cm 的运动。
+- 分割方法脆弱。固定阈值背景差分在噪声 σ=20 时 0/600 有效，换到真实场景遇到光照变化、手和阴影也会失效。
+- M 的遮挡结果只能当参考。`t_center` 权重偏高，输出与 B1 干净点云中心的中位距离只有 0.15 cm；退化时深度图沿用干净结果、未在退化图上重跑 B2；遮挡 40% 的 1.98 cm 贴近 2 cm 的信任域上限。不能写成「M 更鲁棒」。
+- 弱标定未解决。焦距 f 无法只靠图像反投影自标定（反投影误差恒 0，f 不可观测），要作为独立问题处理。
+- 其余边界：验收指标只在干净档通过；真值深度采好了但没用（直接替换会让 mask 变成整张图，需配合 `seg_left`）；任务书研究内容 4–5 未开始。
+
+## 5. 后续改进计划
+
+等导师确认走哪条路线再动手，目前没有必须跑的实验。
+
+1. 重造轨迹数据集：用直线、圆弧、8 字等参数化曲线替代随机游走，跨度 10–15 cm，覆盖深度与大转角；设计平滑熟手与抖动新手的对照样本，同时供位姿压测和打分验证。
+2. 替换分割：用视频目标分割（SAM 2 / Cutie 等首帧框选后自动追踪）替代固定阈值背景差分，解决强噪声和真实场景迁移。
+3. 重跑 B2 并调整 M：轨迹更新后要在 GPU 上重新跑通 B2 粗位姿；在真实遮挡或同步退化的深度下调低 `t_center` 权重，让帧间连续性和固定杆长真正起作用。
+4. 打分原型：基于已有的路径长、速度、转角、jerk、工作空间描述子，对接 OSATS / GOALS 的维度（动作经济性、平滑度、速度稳定性、工作空间紧凑度），先做可解释的加权评分，再验证熟手/新手区分度。
+
+- 路线 A：按 1→2→3→4 深化仿真，先在仿真里跑通大幅度轨迹、新分割、重新调优的 M 和打分原型。
+- 路线 B：不再重跑仿真和 GPU，直接用实验室双目相机录真实操作，聚焦 2（真实场景分割）和 4（打分原型）。
+
+## 6. 新环境部署与复现
+
+私有仓库：`https://github.com/suretomakeus/PlanLiYe.git`，分支 `main`。
 
 ```bash
 git clone https://github.com/suretomakeus/PlanLiYe.git
 cd PlanLiYe
-git pull                      # 开工先拉最新
-# ……干活……
-git add -A && git commit -m "说明改了什么、为什么"   # 小步提交
-git push                      # 收工推上去
 ```
 
-- **开工 `git pull`，收工 `commit` + `push`**；每完成一个小功能 / 过一次回归就提交一次，别攒一大坨。
-- 新 AI 接手先看 `git log -n 5` 和 `git diff`，就知道前任改了什么、改到哪一步。
-- 改崩了用 `git restore .` 或 `git reset` 回到上一步，不用重跑实验。
-- **大目录不入库**（见 `.gitignore`），换机器按 `HANDOFF.md` 第 11 节重建；B2 位姿已归档锁定，**不需要重新推理**。
-- 敏感信息（`.env`、`*.pem`、API Key、`kaggle.json`）一律不进仓库，哪怕私有仓库也一样。
+安装依赖（pip）：`numpy scipy Pillow matplotlib plotly imageio-ffmpeg kaggle`。WSL 侧历史环境用 `conda activate genesis`；Windows 侧的 `wsl.exe` 在部分沙箱被禁用，可走 UNC 路径 `//wsl.localhost/Ubuntu-26.04/home/ly17727/projects/PlanLiYe` 加 Windows Python。
 
----
+任务书是 docx，需要逐字读时用：
 
-## 6. 最容易踩的坑
+```bash
+python - <<'PY'
+import zipfile, xml.etree.ElementTree as ET
+ns = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+for name in ("PlanLiYe.docx", "AIR5050_Project_Proposal_226040474_LiYe.docx"):
+    root = ET.fromstring(zipfile.ZipFile(name).read("word/document.xml").decode("utf-8"))
+    print("\n===", name, "===\n" + "\n".join("".join(t.text or "" for t in p.iter(ns + "t")) for p in root.iter(ns + "p")))
+PY
+```
 
-1. **口径 `direct_ydown`**：投影别改成 y 朝上，第 0 帧会偏 69 px。
-2. **M 的口径已更正**：干净初值 + 未退化深度，不能当「鲁棒性提升」的证据（`HANDOFF.md` 第 3 节）。
-3. **成功率定义**：逐帧同时满足位置 ≤2 cm 且轴 ≤5° 的比例，别和验收线混用。
-4. **三份 runner 必须同 md5**（`reconstruct/`、`kaggle_kernel/`、`kaggle_kernel_push/`），改一处要同步三处。
-5. 用户偏好大白话短句、别加任务、别反复重跑；发现漏洞直接认，不粉饰。
+有些大目录不进 Git，需要时按下面重建（只生成本地中间数据，不用重跑 GPU；600 帧 B2/M 位姿已在仓库里）：
+
+```bash
+# 脚本在 experiments/reconstruct/ 下，路径相对仓库根
+cd experiments/reconstruct
+python prepare_b2_data.py --check          # 检查 B2 数据是否齐
+python prepare_b2_data.py                  # 生成 experiments/outputs/b2_data/（约 188 MB）
+python prepare_b2_degraded_data.py --check
+python prepare_b2_degraded_data.py         # 生成 experiments/outputs/b2_degraded_data/（约 752 MB）
+python prepare_wapr_data.py --all          # 生成 experiments/outputs/wapr_scenes*（约 375 MB，W3 历史对照）
+cd ../..
+```
+
+`experiments/kaggle_upload/*.tar.gz`（约 39 MB）只在重新推送 Kaggle 数据集时由 `run_all_b2.sh` 打包，复现结果用不到。`experiments/kaggle_upload/` 和 `kaggle_kernel_push/` 里的小脚本、metadata 在版本库里（三份 runner 需同 md5），被忽略的只有 tar.gz。
+
+核对状态、重出表图：
+
+```bash
+find experiments/outputs/b2_kaggle_v5_locked -name "*.txt" | wc -l   # 应为 600
+find experiments/outputs/m_poses/ob_in_cam -name "*.txt" | wc -l     # 应为 600
+cat experiments/outputs/b2_kaggle/STATUS.json
+python experiments/reconstruct/run_degraded_three_way.py --report-only   # 只重出表与图，不重跑实验
+python experiments/reconstruct/report_b2.py --b2 <poses_dir> --out <out_dir>
+bash experiments/reconstruct/check_v4.sh    # v4 回归：约 0.8 cm / 1.0°
+```
+
+日常同步：开工 `git pull`；完成一个小改动就 `git add -A && git commit -m "说明改了什么、为什么"`；收工 `git push`。`git log -n 5` 和 `git diff` 可以看最近改动；改坏了用 `git restore .` 或 `git reset` 回退，不用重跑实验。敏感信息（`.env`、`*.pem`、`kaggle.json`、API Key）不入库。
