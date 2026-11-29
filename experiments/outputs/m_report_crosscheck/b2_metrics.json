@@ -1,0 +1,46 @@
+{
+  "metrics": {
+    "method": "M = B2 + stereo/geometric/temporal refinement",
+    "mesh_mode": "refviews (B2 init) + B1 stereo point cloud",
+    "convention": "direct_ydown",
+    "n_frames": 600,
+    "n_ok": 600,
+    "pos_mean_cm": 0.2607951634971506,
+    "pos_median_cm": 0.25519857177373056,
+    "pos_p95_cm": 0.39696104384308867,
+    "pos_max_cm": 0.5257858645145045,
+    "axis_mean_deg": 0.9434332846628782,
+    "axis_median_deg": 0.7485443374682477,
+    "axis_p95_deg": 2.555972538314187,
+    "axis_max_deg": 4.9504192251362795,
+    "tip_median_cm": 0.281164996551289,
+    "tip_p95_cm": 0.5172710111588078,
+    "success_2cm_5deg": 100.0,
+    "success_1p5cm_5deg": 100.0,
+    "ate_cm": 0.2715554994986278,
+    "ms_per_frame": 0.0,
+    "peak_vram_GiB": null,
+    "est_refine_iter": null,
+    "systematic_suspect": false,
+    "best_convention": "direct_ydown",
+    "best_convention_pos_cm": 0.25519857177373056
+  },
+  "convention_crosscheck": {
+    "direct_yup": {
+      "pos_median_cm": 12.058939807099744,
+      "axis_median_deg": 70.44742924411037
+    },
+    "direct_ydown": {
+      "pos_median_cm": 0.25519857177373056,
+      "axis_median_deg": 0.7485443374682477
+    },
+    "inverse_yup": {
+      "pos_median_cm": 47.957503395996056,
+      "axis_median_deg": 65.91854462171574
+    },
+    "inverse_ydown": {
+      "pos_median_cm": 44.76420289947197,
+      "axis_median_deg": 66.73882071361184
+    }
+  }
+}

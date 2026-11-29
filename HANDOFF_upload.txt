@@ -1,0 +1,498 @@
+【给接手 AI 的说明 · 请先读这一段】
+
+0. ⛔ 最高要求（用户 2026-11-22 明确要求）：**一定要看 PlanLiYe 任务书**。
+   用户原话：「给 ai 的交接文档一定要让他看 PlanLiYe，这是最重要的要求任务书」。
+   本文件末尾「附录 A」就是 `PlanLiYe.docx` 的**逐字全文**（中文任务书：研究背景 / 研究目标 / 5 项研究内容）。
+   **先读附录 A，再读正文**；本文件正文只是现状快照和二手整理，不能代替任务书，更不能覆盖任务书。
+   「附录 B」是正式提案 `AIR5050_Project_Proposal_226040474_LiYe.docx` 中与口径直接相关的逐字原文节选
+   （验收线、成功率定义、三配置、阶段目标）。
+   两者或正文有冲突，一律以**任务书原文**为准。网页环境看不到本机 docx，请以附录 A/B 为准；
+   若可以让用户补文件，请把仓库根的两个 .docx 一并上传，以 docx 原文为最终依据。
+   只读过交接正文 / STATUS / README，**不算读过任务书**。
+1. 本文件是项目 PlanLiYe 的完整交接文档，自包含（任务书全文已附在附录 A）。读它即可接手，不需要其他前置材料。
+2. 项目本体在用户本机的 WSL 目录 /Ubuntu-26.04/home/ly17727/projects/PlanLiYe，
+   不在本对话里。需要看具体代码、数据、逐帧表时，请让用户把那一个文件贴上来；
+   不要凭空假设文件内容，也不要编造任何数字。
+3. 请用「什么时候能用、什么时候不能」的框架理解结果，不要用「B1 / B2 / M 谁更准」
+   的比赛框架；完整叙事见第 4 节。
+4. 第 3 节列出的 M 口径结论已经作废：干净档数字不能当鲁棒性证据，
+   三配置表 M 行标的是「链路基准，口径待修正」。
+5. 现在没有必须运行的实验。不要主动开工，不要建议重跑 Kaggle / GPU。
+6. 用户偏好见正文第 6 节：大白话短句、少术语、不给一堆选项、不加新任务。
+
+--------------------------------------------------------------------
+
+# HANDOFF —— 给接手的 AI（2026-11-22 修订：先读任务书）
+
+> **⛔ 第 0 条铁律：先读任务书原文（最高优先级）**
+>
+> **动手、改结论、写报告之前，必须先完整读 `PlanLiYe.docx`。**
+> 这是用户给的**最重要的要求任务书**，项目所有要求的源头。用户 2026-11-22 原话：
+> 「给 ai 的交接文档一定要让他看 PlanLiYe，这是最重要的要求任务书」。
+> 本文件只是**现状快照 + 二手整理**，不能代替任务书，更不能覆盖任务书。
+> 只读过 HANDOFF / STATUS / README / requirements_alignment，**不算读过任务书**。
+>
+> 阅读顺序（不可颠倒）：
+> 1. `PlanLiYe.docx`（仓库根，中文任务书：研究背景 / 研究目标 / 5 项研究内容）—— **最高**
+> 2. `AIR5050_Project_Proposal_226040474_LiYe.docx`（正式提案：三配置 / 验收线 / 排期）
+> 3. 本文件 `HANDOFF.md`（当前状态 / 项目逻辑 / 用户偏好）
+> 4. `notes/STATUS.md`、`notes/requirements_alignment.md`（过程记录 / 口径判定）
+>
+> **口径冲突一律以任务书原文为准**，回来改本文件；不许拿本文件的整理去改任务书。
+> docx 是二进制，别猜内容，逐字提取命令见第 7 节。
+>
+> 任务书里决定全项目口径的原文（逐字，先记住这几条）：
+> - 「基于双目相机（内参无标定的）」
+> - 「事前，我们并不给定器械已有的CAD模型」
+> - 「能够应对人手操作时对器械的部分遮挡等问题，尤其能够还原手术器械当前朝向」
+> - 「结合器械运动在连续帧间运动过程不会发生瞬移等一切视频中可提供约束的信息」
+> - 「在虚拟三维环境中还原出精准轨迹」＋「更完善、更量化的我们自己的分割操作打分算法」
+> - 研究内容 3：「器械尖端的三维位置变化及整个器械的姿态变化，尤其是器械伸长方向所在空间向量」
+> - 研究内容 2：「多尝试一些最新的开源算法（不早于2024年）」
+
+> **现状第一读物（不是要求源头）。读完这一份就能开工，不用先翻 1.5 MB 的 session 记录。**
+> 要求源头永远是上面两份 docx。
+>
+> 一句话现状：**B1 / B2 / M / 17 档退化对比全部跑完了，数据都在本地，不用再上 GPU。**
+> 但 **M 的"鲁棒性提升"结论已被实测证伪并更正**，三配置表 M 行现在标的是「链路基准，口径待修正」，
+> 绝对不要把它写成"方法有效"或"M 更鲁棒"。
+>
+> 真相源分工：
+> - **要求源头（最高）** = `PlanLiYe.docx` + `AIR5050_Project_Proposal_226040474_LiYe.docx`（原文，不可改写）
+> - 本文件 = **当前状态 + 项目逻辑 + 用户偏好** 的唯一入口（排序第 3 读）
+> - `notes/STATUS.md` = 逐轮过程记录（342 行，末尾有「M 口径重大更正」）
+> - `notes/requirements_alignment.md` = 提案要求与口径判定（有冲突以提案为准）
+> - `experiments/kaggle_kernel/b2_config.lock.json` = Kaggle 配置与复用契约
+>
+> **过期快照，别当现状读**：`README.md`（写"B2 即将开跑"）、`AGENTS.md`、
+> `notes/STATUS.md` 的头部「一句话状态」、`C:\Users\17727\.opencode\plan\HANDOFF.md`（已改为指针）。
+> 这些是 11-19 中间态，历史价值有，进度价值无。
+
+---
+
+## 0. 三十秒版
+
+| 阶段 | 状态 | 一句话 |
+|---|---|---|
+| B1 双目几何基线 | 已完成 | 干净图 0.18 cm / 0.79°，99.8%，是这套仿真的天花板 |
+| B2 FoundationPose 参考图模式 | 已完成 | 8 张参考视图、无 CAD，600 帧全跑通，0.53 cm / 1.87°，97.8% |
+| M 精化 | 已跑通，**口径不成立** | 数字好看，但基本等于 B1 干净点云中心；退化"稳"有一半是干净初值和 2 cm 闸门 |
+| 17 档退化三配置对比 | 已完成 | 图像糊时 M 真扛得住；遮挡有限提升；内参错谁都没辙 |
+| 后台任务 / GPU | **全部结束** | 内核 23:07 COMPLETE，无监控进程，无待下载产物 |
+
+**当前没有必须跑的东西。** 现有数据足够写一份完整、诚实的结题报告，叙事见第 4 节。
+
+---
+
+## 1. 这个项目到底要干什么
+
+**要求源头（必读，见第 0 条铁律）**：`PlanLiYe.docx` = 中文任务书，**用户给的最重要的要求**；
+`AIR5050_Project_Proposal_226040474_LiYe.docx` = 正式提案（英文，三配置 / 验收线 / 排期）。
+两份都在仓库根，必须读原文，不要只读下面这段摘要；逐字提取命令见第 7 节。
+
+一句话：**从双目视频里，在器械被遮挡、相机标定不准时，算出器械尖端位置、杆轴方向、完整位姿，并给出可量化的三维轨迹。**
+
+任务书原文里最容易被二手整理丢掉的三点（别漏）：
+① 目的是给新手医生的操作打分提供**客观量化依据**，不是刷位姿精度；
+② 相机「内参无标定」、事前**不给 CAD**，这两条直接决定了 B2 的选型和弱标定测试；
+③ 明确要求用「连续帧不会瞬移」等视频约束，最终要做轨迹量化打分 + 机器人复现（Sim2Real）。
+目前只做到研究内容 1–3 的仿真位姿与轨迹，4–5（医生打分 / Sim2Real）**尚未开始**，别写成已完成。
+
+提案硬要求（不可自行改写；逐字原文节选见上传版附录 B）：
+
+- 输入：双目视频 + 近似相机模型 + **4–8 张带 mask 的参考视图**（部署时**不给 CAD**）
+- 输出：每帧尖端位置 + 杆方向 + 完整位姿（可观测时）+ 有效标志；序列级轨迹与运动描述子
+- 验收线：位置中位 ≤1.5 cm、P95 ≤2 cm、90% 帧 ≤5°
+- 鲁棒性：遮挡 40% 仍输出且不跳变；f ±20%、主点 ±10 px 弱标定测试
+- 部署指标：延迟 / 吞吐 / 峰值显存
+- 三配置必须同表：B1 几何 / B2 few-shot 神经估计器 / **M = B2 + 双目·几何·时域约束精化**（核心贡献）
+
+已判定的口径（别再翻案）：
+
+- 部署无 CAD；WAPR（ECCV 2026）只是**开源方法选型证据**（0.31 cm / 0.89°），不是 B2、不进主表
+- B3（网格拟合）需 CAD，降级为"有 CAD 上界对照"，不进主表
+- f 自标定不可行：W2 已证反投影误差恒 0，f 在图像上不可观测
+- 干净仿真不再刷精度。B1 已达标 8 倍，剩下唯一的靶子是**遮挡**和**内参偏差**
+- 验收线只在干净档通过；提案点名的遮挡 40%、f ±20% 两档**都没过**（见 2.2）
+
+术语对照见 `notes/concepts.md`，面向新手的图文讲解见 `docs/explainer.html`。
+
+---
+
+## 2. 当前状态：全部跑完了
+
+### 2.1 干净 600 帧三配置同表
+
+口径 `direct_ydown`；成功率 = 逐帧同时满足位置 ≤2 cm 且轴误差 ≤5° 的帧占比。
+
+| 配置 | 位置中位 | P95 | 轴中位 | 轴 P95 | 成功率 | ms/帧 | 状态 |
+|---|---|---|---|---|---|---|---|
+| B1 双目几何基线 | **0.18 cm** | 0.36 | **0.79°** | — | 99.8% | 26.8 | 已完成 |
+| B2 FoundationPose 参考图 | 0.53 cm | 1.09 | 1.87° | 4.45° | 97.8% | 4694 | 已完成 |
+| M = B2 + 精化 | 0.26 cm | 0.40 | 0.75° | 2.56° | 100% | 109 | **链路基准，口径待修正** |
+
+其他指标：
+- M：位置最大 0.53 cm、轴最大 4.95°、尖端 0.28 / P95 0.52 cm、ATE 0.27 cm、≤1.5cm&≤5° 100%、本地 CPU 65.7 s
+- B2：尖端 0.57 / **P95 13.82 cm**、ATE 0.63 cm、峰值显存 2.53 GiB、`est_refine_iter=5`
+- B1 干净 0.18 cm 最准。**这不是意外**：干净图等于给几何法开卷考
+
+### 2.2 17 档退化对比（关键档）
+
+完整 17 档见 `experiments/outputs/degraded/degraded_three_way.md` 与 `degraded_metrics.json`。
+
+| 坏条件 | B1 | M | 判定 |
+|---|---|---|---|
+| 干净 | 0.18 cm / 99.8% | 0.26 cm / 100% | B1 更准 |
+| 遮挡 40% | 2.44 cm / 0% | 1.98 cm / 56.5% | 有限提升，一半靠干净初值 |
+| 遮挡 60% | 3.52 cm / 0% | 2.96 cm / 0% | 都不达标 |
+| 噪声 10 | 0.37 cm / 70.2% | 0.26 cm / 100% | 真提升 |
+| 模糊 5 | 0.55 cm / 79.7% | 0.31 cm / 100% | 真提升 |
+| 降采样 4 | 0.47 cm / 69.8% | 0.27 cm / 100% | 真提升 |
+| f −20% / +20% | 8.84 / 8.72 cm，0% | 2.78 / 3.65 cm，**0%** | 都没辙 |
+| 主点 ±10 px | 2.87 / 3.11 cm，0% | 2.98 / 2.81 cm，0% | M 不优于 B1 |
+| 噪声 20 | 观测全失效 | fallback 退回干净 B2 | 表里记 `—`，**不算成绩** |
+
+M⁻（初值也换成退化观测，仅 4 档）：干净 0.25 cm / 100%；遮挡 40% 2.06 cm / **28%**；f ±20% 3.17 / 3.24 cm / 0%。
+
+### 2.3 产物路径（全部已落盘）
+
+| 内容 | 路径 |
+|---|---|
+| **600 帧 B2 位姿归档（后续一律读这里）** | `experiments/outputs/b2_kaggle_v5_locked/ob_in_cam/` |
+| 600 帧 M 精化位姿 | `experiments/outputs/m_poses/ob_in_cam/` |
+| B2 指标 / 逐帧误差 / 轨迹 / 报告 / 三配置表 | `experiments/outputs/b2_report/` |
+| M 指标 / 逐帧误差 / 轨迹 / 报告 | `experiments/outputs/m_report/` |
+| 退化 17 档表 / 曲线图 / 全部数字 / 逐帧数据 | `experiments/outputs/degraded/` |
+| B1 干净逐帧、W2 退化汇总 | `experiments/outputs/b1_v5_frames.csv`、`w2_robust_summary.json` |
+| 真值深度（**采好了但 B2/M 没用**） | `data/v5_depth/` |
+| 内核日志 / 诊断 / 终态 | `experiments/outputs/b2_kaggle/` |
+
+### 2.4 运行与环境
+
+- Kaggle 内核 `yeleewe/b2-foundationpose-ref-view-mode-on-v5-instrument`，version 5，T4，
+  21:53 起跑、**23:07 COMPLETE**、600/600 帧成功、4694 ms/帧、峰值显存 2.53 GiB。无重推、无重编译。
+- 所有后台监控链已停止，`STATUS.json` = COMPLETE / `needs_action: none`。
+- 数据 8 张参考视图 + 600 测试帧齐全；两份入口脚本 md5 与配置锁一致。
+- 归档 `b2_kaggle_v5_locked/` 已建，防止下次 `kaggle kernels output -o` 覆盖。
+- 本地 Windows 侧已装 numpy / PIL / scipy / matplotlib / kaggle；`wsl.exe` 在 WorkBuddy 沙箱被禁用，
+  实际走 UNC 路径 `//wsl.localhost/Ubuntu-26.04/...` + Windows Python。
+
+---
+
+## 3. 最重要的：M 口径更正（别重蹈覆辙）
+
+**结论：上面两节的 M 数字只证明「链路跑通」，不能作为提案 §2 鲁棒性的结论。**
+实测 seq_00 100 帧（`notes/STATUS.md` 末尾有完整记录）：
+
+1. M 权重最大的两项（`t_center` σ=0.5 cm、`axis` σ≈1.1°）来自 **B1 干净深度点云**；
+   该点云中心相对真值误差中位 **0.18 cm**，与 B1 干净档 0.18 cm 相同。
+2. M 输出与干净点云中心距离中位 **0.15 cm**，100% 帧 <0.3 cm →
+   **M 的位置基本等于 B1 干净点云中心**，等于把 B1 答案换个包装。
+   干净档 M 0.26 cm 反而不如 B1 0.18 cm。
+3. 退化只改 2D mask / K，**`depth.npy` 数值沿用 B1 干净反推结果、没跟着图变坏**。
+   遮挡 40% 后点云中心漂移 2.46 cm、主轴只转 0.27°。M 的「稳」主要来自没退化的深度 + 干净 B2 初值。
+4. 遮挡 40% 档 M 1.98 cm ≈ `trust_t` 信任域上限 **2.0 cm**，是**被 2 cm 闸门截断**，不是估准了；
+   B1 没有该闸门所以 2.44 cm。
+5. M⁻ 仍用同一份没退化的深度，因此它**不能**证明约束本身的鲁棒性；
+   先前「约束有效」的表述过强，已撤回。
+6. 内参错时 K 同时污染反投影 / 重投影 / 视差深度，属系统性偏差，
+   该负面结论与初值干不干净无关，**仍然成立**。
+
+**作废的表述**：「M 提升鲁棒性」「约束有效（由 M⁻ 证明）」「三配置表 M 行是最终成绩」。
+**仍成立的三项**：
+
+- 尖端 180° 头尾歧义消解：B2 有 112/600 帧翻转，尖端 P95 13.82 → 0.52 cm。
+  与退化、初值都无关，§3 三维轨迹必须靠它。
+- 残差框架、信任域、时域约束、同口径评估、17 档台架、配置锁整套可复用。
+- 两个负面结论：内参错谁都救不回；拿干净初值 + 未退化深度测不出鲁棒性。
+
+**三配置表 M 行已改成「链路基准，口径待修正」并加警示**；`report_m.py` 的表模板也同步了，
+防止重跑收尾把警示抹掉。
+
+**要让 M 真正回答提案问题，必须换三样**：粗位姿在坏图上真跑一遍 B2（不能只用干净归档）、
+深度随图一起坏或用真值深度做上限对照、强约束不能再用干净点云中心当答案。
+三者都需在坏图上重新推理，**要上 GPU**。当前不建议做。
+
+---
+
+## 4. 项目逻辑：换掉问法，整套就顺了
+
+这是用户反复质疑后定下的叙事，**可以直接写进报告，不用再跑实验**。
+
+**别扭的根源**：一直把项目当「B1 / B2 / M 谁更准」的比赛。这个框架下干净图 B1 天然最优，
+B2 和 M 永远显得没意义，每补一个实验就露一个新洞。
+
+**换一句问**：不是「谁赢了基线」，是「**什么时候能用、什么时候不能**」。四步一摆，现有数字全部各就各位：
+
+1. **搭好台子，链路可信** —— B1 干净 0.18 cm，600 帧标注与坐标口径四约定交叉验证过。
+   17 档退化台架。这是地基，不是成绩。
+2. **通用位姿估计器能迁移到手术器械** —— B2 用 8 张参考图、不给 CAD，600 帧全跑出位姿。
+   这是 B2 真正的意义；之前拿它跟 B1 比分，才觉得输得没价值。
+3. **发现并解决一个器械特有的真问题** —— 细杆圆柱对称，B2 有 112 帧把头尾认反，
+   尖端误差 13.82 cm；M 用「钳口那头更细 + 帧间不跳」定住，降到 0.52 cm。
+4. **量出边界** —— 17 档退化曲线：图一糊几何法怎么崩、内参一错所有方法一起崩。
+   弱标定是独立问题，如实写「未解决」。
+
+**M 的定位随之改变**：不是「把 B2 修得比 B1 准」，是**消歧模块 + 糊图下别抖**。
+它解决的是 B1 根本不存在的头尾问题，任务不同，压根不该比位置中位。
+一换定位，0.26 输给 0.18、1.98 贴着 2 cm 闸门、M≈点云中心，全都不再是缺陷。
+
+### M 的鲁棒性到底怎么提升的（分三层，别笼统说「更鲁棒」）
+
+用「量一根筷子」的比喻讲给用户听最有效：
+
+- **第一层 · 真提升（图糊 / 噪点 / 分辨率低）**
+  B1 只盯杆子两个端点，端点一毛就量歪；M 看一整排点取**平均位置**，个别点抖掉不影响平均。
+  实测点云中心漂移：噪声 10 = 0.02 cm、模糊 5 = 0.06 cm、降采样 4 = 0.11 cm，主轴 0.02–0.11°。
+  所以 M 位置几乎不变（0.26 / 0.31 / 0.27 cm），B1 及格率掉到 70.2% / 79.7% / 69.8%，M 全 100%。
+  再加左右图端点重投影、视差深度、上一帧位置一起投票。
+  **边界**：前提是深度数值没跟着图变坏；真相机上深度也会脏，这层提升会打折。
+
+- **第二层 · 有限提升（遮挡）**
+  遮挡是「把杆子剪掉一截」，平均消不掉：点云中心漂 2.46 cm，但主轴只转 0.27°。
+  M 靠固定杆长 + 左右端点重投影 + 帧间不瞬移 + 2 cm 信任域把中心拉住 → 1.98 cm / 56.5%，
+  方向 P95 2.92° 始终没崩。
+  **边界**：1.98 贴着 2 cm 闸门；去掉干净初值（M⁻）位置几乎一样 2.06 cm，及格率只剩 28%。
+  那 56% 里一半是保险，不是本事。
+
+- **第三层 · 没有提升（内参错）**
+  K 同时用在反投影 / 重投影 / 视差深度，**所有线索一致地错**，平均和投票都消不掉。
+  M 只把 8.84 cm 压到 2.78 cm（信任域硬拉），及格率仍 0。
+  这不是鲁棒性问题，是标定问题。
+
+- **独立一层 · 与条件无关（头尾歧义）**
+  112/600 帧认反头尾，尖端 13.82 → 0.52 cm；所有图像退化档方向 P95 ≤3.2°。
+  B1 和 B2 都没有对应机制。
+
+**一句话**：M 的本事不是「比 B1 准」，是「**图糊了别抖、筷子两头别认反**」。
+
+**那些难看的口径不用藏**：干净初值、深度没退化、M≈B1 点云中心，照实写成
+「本轮精化实验的局限」。它只影响「M 能提升鲁棒性」这句话，而上面 1–4 条一句都不靠它。
+
+---
+
+## 5. 技术约定（接手必读，改错就返工）
+
+- **坐标口径 `direct_ydown`**，沿用 W3，未在 FoundationPose 上独立验证；
+  `report_b2.py` 有四约定交叉验证 + 系统性偏差闸门（四约定最优 >5 cm 即 `systematic_suspect`），
+  只告警、不挑口径。
+- **成功率** = 逐帧同时满足 `pos ≤2 cm` 且 `axis ≤5°` 的比例。另记 `success_1p5cm_5deg`。
+- **深度来源真相**：测试帧深度是 **B1 从图像反推的沿轴深度**，不是真值、不是深度相机。
+  `data/v5_depth/` 里其实采好了 600 帧真值深度（与 B1 反推深度中位差 1.3 mm、最大 7 mm），
+  **但 B2 / M 一直没用**。真值深度背景是 20 m 不是 0，直接换会让「深度 >0」的 mask 变成整张图，
+  必须改用 `seg_left` 分割图当 mask。这条待办一直没执行，别顺手改。
+- **网格来源**：8 张参考视图反投影融合（Poisson，本地无 open3d 时退 PCA 圆柱），
+  是官方 BundleSDF NeRF 的工程替代，**未用给定 CAD**。报告须如实声明。
+  尺寸自检闸门 `0.05 < ext < 0.25` m（曾造出 0.59 m 假圆柱导致 22.45 cm 全错）。
+- **尖端常数** `tip_object_frame = +0.0646698 m = axial_length/2`，网格原点也是点云中心，无偏置。
+- **M 约束尺度** `SIG`：`t_center=0.005 m`、`axis=0.020`、`proj=5 px`、`z_disp=0.005 m`、
+  `trust_t=0.020 m`、`trust_w=0.150 rad`、`time_t=0.008 m`、`time_a=0.050`。
+  数值越小权重越大；`t_center` / `axis` 权重最大，这是第 3 节问题的根子。
+- **17 档退化**（与 W2 台架同款函数）：遮挡 0.2/0.4/0.6、噪声 5/10/20、模糊 3/5、
+  降采样 2/4、f ±10%/±20%、主点 ±10 px、干净档。
+  **退化只作用在观测层**（2D mask / K），深度数值不变；B1 曲线直接读 `w2_robust_summary.json` 不重跑。
+- **Kaggle 复用契约**（`b2_config.lock.json`）：
+  - 三份 runner（`reconstruct/`、`kaggle_upload/`、`kaggle_kernel_push/`）必须同 md5，
+    改任一处要同步三处 + 数据集建新版本，否则重演 v2 的旧 runner 事故。
+  - 推送前必跑 `check_b2_preflight.py` 10 项（本次 10/10 通过，md5 `322c06dd`）。
+  - `run_all_b2.sh` 会先检查数据齐 + 指纹没变 + 远端数据集在 → 跳过重新生成/打包/上传。
+  - 下载一律用 `download_b2_poses.py`（16 并发 + 逐帧 4×4 校验 + `--replace`），
+    **不要走 `kaggle kernels output` 串行**（曾 45 分钟只拿到 13 帧 + 641 个 partial）。
+  - 编译产物缓存数据集方案已写进配置锁，下一轮才能生效；本轮别为加缓存重推。
+- **本地 GPU 是 MX450 2GB，跑不动 FoundationPose**。M / 退化曲线 / 三配置表 / 打分全是本地 CPU 分钟级。
+  `track` 模式虽快数倍但破坏与 B1 的公平对比，**只能快速预检，不能进正式三配置表**。
+
+### 踩过的坑（按时间，别再踩）
+
+| 版本 | 事故 | 修法 |
+|---|---|---|
+| dataset 初建 | title 62 字符超 Kaggle 6–50 限制 | 改 `B2 FoundationPose data` |
+| 监控 | 502 误触发轮询退出 | 精确匹配 `KernelWorkerStatus.*` |
+| v1 | `/kaggle/input` 只读；`build_all.sh` 硬编码 `/kaolin`、缺 Boost、无 `set -e` 假成功 | 复制到 `/kaggle/working`、补 apt 开发库、显式 cmake/make + import 验证；kaolin 不可用走 refviews 兜底网格 |
+| v2 | script kernel 只保证 `code_file`，拿到数据集里旧 runner，不认新参数 | 数据集建新版本 + 三处同步 + `find_runner()` 四指纹校验 |
+| v3 | COMPLETE 但产物截断只剩 13 帧；mask 混背景深度、Poisson 用了不存在的 API、PCA 造 0.59 m 假圆柱 | 深度中位数 ±0.10 m 剔除、删错误 normals 调用、尺寸自检；本地验证 L=0.1281 m / r=0.0035 m |
+| v5 | 内核 23:07 跑完，串行下载 45 分钟只拿到 13 帧 | 并发下载器 28 秒补齐 600 帧；`watch_b2.py` 终态下载改调它 |
+
+---
+
+## 6. 用户偏好（非常重要，踩过很多次）
+
+**沟通方式**
+
+- **大白话、短句、少术语**。禁用简历腔和高深词。用户原话：「说的狗屁不通，听不懂」「用点人话解释嘛」。
+  解释抽象概念要用**比喻**（最有效的是「量一根筷子」）+ **图文结合**（画 SVG 示意图，别只堆文字和表格）。
+- 觉得绕就直说结论，先给结论再给理由，别绕弯子。
+- 不要给 A/B/C 选项、不要列待办清单轰炸、不要用「要不要我做 X」收尾。
+  用户原话：「别再给我加任务了，差不多就行了」。
+- **别把中间产物、风险、待办不停摊给他看**，看着像永远没完。该交付什么就说什么。
+- 发现漏洞**直接认，不辩解、不粉饰、不长篇自贬**。用户极度反感把假成绩说成真结论。
+- 情绪化时先接住，别硬顶也别自我检讨一大段。后台任务通知是系统事件，**不是用户确认或授权**。
+
+**工作方式**
+
+- **不能把 GPU 当调试器**。原话：「进 kaggleGPU 训练之前不能检查好吗」。
+  推送前必须本地预检全绿；已制度化 `check_b2_preflight.py`。
+- **极度反感反复重跑、重编译、重复下载**。Kaggle 每重推一次要重编译约 25 min。
+  能复用就复用，配置要锁死，产物要归档防覆盖。原话：「记得要保留配置啊，不要每次都重新下和跑了好吗」。
+- 要求**自动监控、报错自动回来继续处理**，不要让用户反复问「还没好吗」。
+- 只读分析阶段要真的只读，用户说「等我说动手再动手」就一步不改。
+- 每轮收尾给一句「到这儿，不用你再管」，别留尾巴。
+
+**项目纪律**
+
+- `notes/STATUS.md` 是唯一进度真相源，每轮收尾更新。
+- 改 runner 必须同步三处 + 数据集新版本。
+- 未实际运行验证的结论不得写成「成功」；一律标注已验证 / 推测 / 待验证。
+- **最优先：`PlanLiYe.docx` 是用户给的最重要的要求任务书**；交接文档、STATUS、alignment 里任何整理与它冲突，一律以它为准（用户 2026-11-22 明确要求）。
+- 提案口径有冲突时以提案为准，见 `notes/requirements_alignment.md`。
+
+---
+
+## 7. 接手后怎么核对状态（只读，可复制）
+
+**第 0 步：先把两份任务书读出来（必做，别猜 docx 内容）**。Windows Python 逐字提取全文：
+
+```bash
+python - <<'PY'
+import zipfile, xml.etree.ElementTree as ET
+base = r"\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe"
+ns = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+for name in ("PlanLiYe.docx", "AIR5050_Project_Proposal_226040474_LiYe.docx"):
+    xml = zipfile.ZipFile(base + "\\" + name).read("word/document.xml").decode("utf-8")
+    root = ET.fromstring(xml)
+    text = "\n".join("".join(t.text or "" for t in p.iter(ns + "t")) for p in root.iter(ns + "p"))
+    print("\n===== " + name + " =====\n" + text)
+PY
+```
+
+**再核对状态**：
+
+```bash
+B="//wsl.localhost/Ubuntu-26.04/home/ly17727/projects/PlanLiYe"
+cat "$B/experiments/outputs/b2_kaggle/STATUS.json"
+cat "$B/experiments/outputs/m_report/m_metrics.json"
+cat "$B/experiments/outputs/b2_report/three_way_table.md"
+find "$B/experiments/outputs/b2_kaggle_v5_locked" -name "*.txt" | wc -l   # 应为 600
+find "$B/experiments/outputs/m_poses/ob_in_cam" -name "*.txt" | wc -l     # 应为 600
+python -m kaggle kernels status yeleewe/b2-foundationpose-ref-view-mode-on-v5-instrument
+```
+
+**不重跑实验、只重出表与图**：
+
+```bash
+python experiments/reconstruct/run_degraded_three_way.py --report-only
+```
+
+其他入口（都在 `b2_config.lock.json` 的 `pipeline` 节）：
+`prepare_b2_data.py --check` / `finalize_b2.py` / `run_m_refine.py` / `report_m.py` /
+`report_b2.py --b2 <poses_dir> --out <out_dir>`（同口径评估任意位姿目录）。
+
+---
+
+## 8. 下一步：没有必须跑的
+
+- **现在就能做的**：用第 4 节的四步叙事写结题报告，所有数字都在 `outputs/`，
+  弱标定那格如实写「未解决」。不用上 GPU、不用重下、不用重编译。
+- **如果要让 M 真成立**：见第 3 节末尾三件事，都要在坏图上重新推理 B2，要上 GPU、约 25 min 编译 + 推理。
+  当前用户明确表示不想再折腾，**不要主动开工**。
+- **别做的**：重推内核、改三份 runner、把 M 行改回「已完成」、把 `noise:20` 的 fallback 当成绩、
+  顺手把真值深度换进去（mask 那个坑没验证过）、写「M 更鲁棒」。
+
+---
+
+## 9. 文件地图（谁是什么）
+
+| 文件 | 作用 |
+|---|---|
+| `HANDOFF.md` | **本文件**，接手第一读物 |
+| `notes/STATUS.md` | 逐轮过程真相源，末尾有「M 口径重大更正」 |
+| `notes/requirements_alignment.md` | 提案要求 ↔ 现状 ↔ 缺口，§8 是 §2/§3 对齐复核 |
+| `notes/requirements_4.2.md` | 需求与误差预算推导 |
+| `notes/concepts.md` | 术语对照（大白话） |
+| `notes/setup.md` | 环境搭建 + 按日期实现日志 |
+| `notes/archive/` | 已归档的 session 对话导出、`experiment.text`、无效 v3 产物 |
+| `README.md` / `AGENTS.md` | **过期快照**（11-19 中间态），文件地图和硬规则仍可参考，进度别信 |
+| `docs/explainer.html` | 面向新手的图文交互讲解 |
+| `experiments/reconstruct/` | `prepare_b2_data.py`、`run_b2_foundationpose.py`、`report_b2.py`、<br>`finalize_b2.py`、`run_m_refine.py`、`report_m.py`、<br>`run_degraded_three_way.py`、`degrade.py`、`evaluate_baseline.py`、`benchmark_robust.py` |
+| `experiments/kaggle_kernel/` | `run_b2.py`、`run_all_b2.sh`、`watch_b2.py`、`check_b2_preflight.py`、<br>`download_b2_poses.py`、两个 metadata json、**`b2_config.lock.json`** |
+| `experiments/outputs/` | 全部产物（见 2.3） |
+| `data/v5`、`v5_depth`、`v5_ref_views`、`v5_annotations/` | 数据、真值深度、参考视图、尖端标注 |
+| `C:\Users\17727\.opencode\plan\HANDOFF.md` | **已改为指针**，指向本文件 |
+
+---
+
+## 10. 时间线（简要）
+
+- 10-27 前：B1 几何基线（v4 方块回归 + v5 真实器械）、W2 17 档退化台架、W3 WAPR 选型证据
+- 11-19 白天：只读分析项目 → 清理归档、修 STATUS / HANDOFF / README、对齐提案 §2/§3
+- 11-19 下午～夜：写 B2 全套脚本 → Kaggle v1/v2/v3 连续排错 → v5 修复版推送 → 21:53 起跑
+  → 23:07 COMPLETE → 23:11 起串行下载卡住 45 min → 并发下载 28 秒补齐 600 帧 → 出 B2 数字与三配置表
+- 11-20 上午：写 `run_m_refine.py` / `report_m.py`，修好尖端 180° 歧义，M 全量 600 帧 65.7 s
+- 11-20 中午：写 `run_degraded_three_way.py`，17 档 × 600 帧 346 s，出曲线与对比表
+- 11-20 12:12–13:20：用户连续质疑 → 实测证伪 M 的鲁棒性口径 → 落 STATUS 更正段、
+  改三配置表标注 → 重新定位项目叙事（换问法、四步）→ 补分层鲁棒性说明 → 图文讲解
+- 11-20 13:22：写本交接文档
+
+
+====================================================================
+附录 A · PlanLiYe.docx 全文（逐字）
+====================================================================
+这是用户给的**最重要的要求任务书**，项目所有要求的源头。
+下面是从仓库根 `PlanLiYe.docx` 逐字提取的正文，未改写、未删减。
+本文件正文（含「三十秒版」「提案硬要求」等所有整理）与此处冲突时，一律以此处为准。
+
+基于小样本图片的视频流中手术器械三维位姿及其关键特征的鲁棒识别
+
+研究背景
+机器人手术目前仍普遍停留在由主刀医生通过交互手柄遥控控制机械臂进行运动。然而，目前来说，在医疗系统的规范化培训系统中，新手医生仍然需要从徒手操作手术器械开始，经过现有的有关手术操作的标准化培训与上手训练后，方能进一步申请机器人手术操作资格。因此，新手医生的徒手操作本领及技术，很大程度上会决定他之后能否成为一名医学专家，也是自身硬实力的核心体现。而当前，医学专家对既有典型手术操作任务（如操作两个器械完成对一个体表伤口的多针缝合操作）的评分方式虽有标准可遵循，但其定义非常宽泛，例如对轨迹质量、多余操作数量、失误率、总体操作速度等量化指标采用基于专家主观评定的五分制打分，未有足够的量化信息（比如完成一针缝合所划过的轨迹长度、基于曲率计算的轨迹平滑程度、每一步操作精准到毫秒的耗时等等）。在目前培训新手医生日趋重要的医疗体系中，我们亟需一个能对相机实施拍摄的新手医生操作过程视频进行轨迹自主识别及核心指标精准计算并分析手术器械操作轨迹的算法，为研究新手医生熟练度曲线提供更客观和量化的评估依据，还能为后期机器人自主操作器械提供可靠的人为轨迹数据参考。
+
+研究目标
+基于双目相机（内参无标定的）拍摄的人手操作手术钳等在假体软组织上完成双手缝合这一任务场景视频，之后，通过基于视频的手术器械识别及其沿时间的三维轨迹，能够应对人手操作时对器械的部分遮挡等问题，尤其能够还原手术器械当前朝向这一关键特征信息。事前，我们并不给定器械已有的CAD模型，可设法通过画面中看到的器械当前样貌，并结合其自身的几何特性，通过分割几何特性提取等（不限于此类方法）方式，尤其结合器械运动在连续帧间运动过程不会发生瞬移等一切视频中可提供约束的信息，最终实现给定一段双目视频，算法能够在虚拟三维环境中还原出精准轨迹（哪怕手持器械时，器械可能会有部分被遮挡），并设计一个基于现有手术打分系统的、面向视觉轨迹提取的更完善、更量化的我们自己的分割操作打分算法（我们可以和合作医生一起讨论如何设计）。最后，将一些教科书式高分轨迹通过机器人持械完成Sim2Real部署。
+
+研究内容
+先从机器人仿真环境（如Genesis等）中搭建虚拟双目相机系统，并导入典型手术器械CAD模型，开发一个简单的双器械在相机视野内随机出现的算法，采集大量仿真环境下的双目图像器械画面。
+充分调研基于图像的物体三维位姿估计算法（这里有很多种路线，有些研究是基于单目图像就能完成zero-shot的任何物体三维位姿的估计，但可能可靠性不高，可以考虑一个相机估计，然后用另一个相机的数据进行矫正；有些研究是直接基于双目图像信息，通过视差确定物体，但可能速度较慢，后期要部署到机器人上时的实时性难以满足，这个要自己探索），多尝试一些最新的开源算法（不早于2024年），并想办法移植到我们对器械的识别上，针对我们的器械的几何形态，构建更多位姿估计的约束，提高在我们这一应用上，通过一堆图像实现位姿估计的可靠性与准确率。
+先用实验室的双目相机拍摄器械的真实双目图像，将2中的算法迁移到真实数据中，并做优化，同时完善对一段视频中器械的三维轨迹的提取（包括器械尖端的三维位置变化及整个器械的姿态变化，尤其是器械伸长方向所在空间向量这一关键特征信息）
+与医生共同一起开发一个如何根据3中提取的器械轨迹三维信息实现此次操作自主打分的新方法，可通过一些医院已采集轨迹的医生评分数据进行学习，并开发一个深度学习算法，实现导入一段视频轨迹，能导出视频里操作过程的各类量化指标与最终评分。
+将评分高的轨迹导入到机器人里，让机器人复现专家轨迹，并进一步优化。
+
+====================================================================
+附录 B · 正式提案 AIR5050_Project_Proposal_226040474_LiYe.docx 逐字节选
+====================================================================
+提案全文约 3 万字符，这里只取与口径判定直接相关的四段（逐字）。
+若你能访问本机，请读仓库根 docx 原文；网页环境请让用户把该 docx 一并上传。
+口径冲突时：`PlanLiYe.docx`（附录 A）优先，其次本提案原文，最后才是交接正文的整理。
+
+--- 1. Introduction（末句：本项目到底要回答什么）---
+Minimally invasive surgery has encouraged the clinical adoption of robot-assisted platforms, in which the surgeon controls articulated instruments through master-slave teleoperation. The narrow operative field and limited force feedback make precise instrument handling essential, and trainees therefore practice standardized manual exercises before progressing to robotic procedures. The quality of this early training influences later technical development and clinical performance. Current assessment often relies on expert ratings of trajectory quality, unnecessary motion, errors, and completion speed on a five-point scale. Such ratings convey clinical judgement, but their granularity is limited and their interpretation depends on the assessor; they do not directly provide reproducible values for path length, curvature-based smoothness, or the time spent on critical steps. Recovering these quantities from task video would allow trainees to examine their own motion without changing the procedure and would preserve expert demonstrations for later robot learning. This project therefore examines whether a short stereo recording, an approximate camera model, and a small set of annotated reference views can support reliable three-dimensional instrument recovery when occlusion and incomplete prior models are present.
+
+--- 三配置、留出序列、成功率定义、验收线、部署指标（逐字）---
+This work will conduct controlled comparisons across three configurations using identical sequence splits, object views and visibility criteria: the stereo geometric baseline, the standalone viewpoint-encoded estimator, and the full pipeline with stereo refinement. The validation set consists of six held-out sequences with roughly 100 frames each. We report translation error, geodesic rotation error, success rate, median error, 95th-percentile error and worst-frame error. Success rate is defined as the fraction of visible frames with translation error ≤ 2 cm and rotation error ≤ 5°. End-to-end latency, throughput and peak memory consumption are measured on the same hardware platform at fixed resolution and batch size, covering preprocessing, network inference, stereo consistency checking and temporal filtering. The target performance requires median translation error ≤ 1.5 cm, with at least 95% of visible frames within 2 cm translation error and at least 90% within 5° rotation error.
+
+--- Table 1 研究阶段 / 交付物 / 验收目标（逐字）---
+Table 1. Research stages, outputs, current status, and acceptance criteria.
+Stage
+Deliverable
+Status
+Acceptance target
+Stereo geometric baseline
+Synchronized stereo data, segmentation, disparity and depth, triangulation, tip position, and trajectory
+Complete
+50-frame sequence; position and trajectory errors documented; residual depth bias identified
+Learning-based pose estimation
+An improved view-encoded 6DoF estimator using four to eight masked object views under fixed splits
+Preparing
+Single-view and stereo-input pose estimates generated; translation and geodesic rotation errors quantified
+Stereo-constrained refinement
+A refinement network combining stereo reprojection, epipolar, disparity, and temporal consistency
+Planned
+Compared with geometric and learning-based baselines for accuracy, robustness, latency, throughput, and memory
+Real data and scoring
+Authorized stereo recordings, motion descriptors, expert comparison, and a Sim2Real protocol
+Planned
+Calibration and visibility conditions documented; descriptor-expert agreement and deployment feasibility evaluated
+
+--- 后续计划：三配置评估与运动描述子（逐字）---
+All three configurations will be evaluated on translation and rotation accuracy, trajectory quality, robustness to weak calibration and occlusion, and end-to-end latency, throughput, and memory use. Authorized stereo recordings will subsequently test performance under reflective surfaces, motion blur, tissue deformation, and partial occlusion. Motion descriptors will be related to expert ratings only after pose stability and descriptor reliability have been established.
+
+（附录完。正文第 0 条铁律与第 1 节要求源头，均以附录 A 为最高依据。）

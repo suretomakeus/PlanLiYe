@@ -1,0 +1,9 @@
+{
+  "method": "FoundationPose ref-view-derived mesh, per-frame register",
+  "mesh_mode": "refviews",
+  "mesh_file": "/kaggle/working/b2_work/ref_views/ob_0000001/model/model.obj",
+  "n_frames": 600,
+  "n_ok": 600,
+  "peak_vram_GiB": 2.53,
+  "est_refine_iter": 5
+}

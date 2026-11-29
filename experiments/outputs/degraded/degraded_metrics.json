@@ -1,0 +1,433 @@
+{
+  "method": "B1 / B2 / M 退化条件对比",
+  "convention": "direct_ydown",
+  "configs": [
+    "clean:0",
+    "occlude:0.2",
+    "occlude:0.4",
+    "occlude:0.6",
+    "noise:5",
+    "noise:10",
+    "noise:20",
+    "blur:3",
+    "blur:5",
+    "downsample:2",
+    "downsample:4",
+    "f_error:-0.2",
+    "f_error:-0.1",
+    "f_error:0.1",
+    "f_error:0.2",
+    "cp_error:-10",
+    "cp_error:10"
+  ],
+  "b2_clean_baseline": {
+    "pos_median_cm": 0.5290851565026782,
+    "success_2cm_5deg": 97.83333333333334,
+    "note": "B2 位姿为干净图归档结果，未重新推理；所有退化档位均为同一条乐观基准线"
+  },
+  "results": [
+    {
+      "tag": "clean:0",
+      "axis": "clean",
+      "level": 0.0,
+      "label": "干净",
+      "B1": {
+        "pos_median_cm": 0.17874904953535553,
+        "success": 99.83333333333333,
+        "valid_rate": 1.0
+      },
+      "M": {
+        "n": 600,
+        "pos_median_cm": 0.2551985719139631,
+        "pos_p95_cm": 0.3969610436355633,
+        "axis_median_deg": 0.7485443374159308,
+        "axis_p95_deg": 2.555972538458003,
+        "success_2cm_5deg": 100.0
+      },
+      "Mneg": {
+        "n": 600,
+        "pos_median_cm": 0.2539019176497638,
+        "pos_p95_cm": 0.3970650004081012,
+        "axis_median_deg": 0.7507959431323701,
+        "axis_p95_deg": 2.5736467185145027,
+        "success_2cm_5deg": 100.0
+      },
+      "fallback_frames": 0,
+      "n_total": 600
+    },
+    {
+      "tag": "occlude:0.2",
+      "axis": "occlude",
+      "level": 0.2,
+      "label": "遮挡 0.2",
+      "B1": {
+        "pos_median_cm": 1.3041843581045467,
+        "success": 98.66666666666667,
+        "valid_rate": 1.0
+      },
+      "M": {
+        "n": 600,
+        "pos_median_cm": 0.9410989745336704,
+        "pos_p95_cm": 1.1112651844754882,
+        "axis_median_deg": 0.8650127952129287,
+        "axis_p95_deg": 2.7389621536425577,
+        "success_2cm_5deg": 99.83333333333333
+      },
+      "Mneg": null,
+      "fallback_frames": 0,
+      "n_total": 600
+    },
+    {
+      "tag": "occlude:0.4",
+      "axis": "occlude",
+      "level": 0.4,
+      "label": "遮挡 0.4",
+      "B1": {
+        "pos_median_cm": 2.437385656808902,
+        "success": 0.0,
+        "valid_rate": 1.0
+      },
+      "M": {
+        "n": 600,
+        "pos_median_cm": 1.9829977981990163,
+        "pos_p95_cm": 2.144770032446936,
+        "axis_median_deg": 1.0525642916996976,
+        "axis_p95_deg": 2.9195335035404946,
+        "success_2cm_5deg": 56.49999999999999
+      },
+      "Mneg": {
+        "n": 600,
+        "pos_median_cm": 2.06159827950148,
+        "pos_p95_cm": 2.218014903928743,
+        "axis_median_deg": 1.0462202351289358,
+        "axis_p95_deg": 2.9376712195721826,
+        "success_2cm_5deg": 28.000000000000004
+      },
+      "fallback_frames": 0,
+      "n_total": 600
+    },
+    {
+      "tag": "occlude:0.6",
+      "axis": "occlude",
+      "level": 0.6,
+      "label": "遮挡 0.6",
+      "B1": {
+        "pos_median_cm": 3.5197970056720678,
+        "success": 0.0,
+        "valid_rate": 1.0
+      },
+      "M": {
+        "n": 600,
+        "pos_median_cm": 2.961348618496719,
+        "pos_p95_cm": 3.1200499119788754,
+        "axis_median_deg": 1.4464561373362044,
+        "axis_p95_deg": 3.1645129400045526,
+        "success_2cm_5deg": 0.0
+      },
+      "Mneg": null,
+      "fallback_frames": 0,
+      "n_total": 600
+    },
+    {
+      "tag": "noise:5",
+      "axis": "noise",
+      "level": 5.0,
+      "label": "噪声 5",
+      "B1": {
+        "pos_median_cm": 0.2058479143497952,
+        "success": 100.0,
+        "valid_rate": 1.0
+      },
+      "M": {
+        "n": 600,
+        "pos_median_cm": 0.2389651478914618,
+        "pos_p95_cm": 0.37498755663174277,
+        "axis_median_deg": 0.7482879328044232,
+        "axis_p95_deg": 2.5573937178072175,
+        "success_2cm_5deg": 100.0
+      },
+      "Mneg": null,
+      "fallback_frames": 0,
+      "n_total": 600
+    },
+    {
+      "tag": "noise:10",
+      "axis": "noise",
+      "level": 10.0,
+      "label": "噪声 10",
+      "B1": {
+        "pos_median_cm": 0.37097192545393604,
+        "success": 70.16666666666667,
+        "valid_rate": 1.0
+      },
+      "M": {
+        "n": 600,
+        "pos_median_cm": 0.2631730504229948,
+        "pos_p95_cm": 0.46728372272121316,
+        "axis_median_deg": 0.7391939489048855,
+        "axis_p95_deg": 2.539162764200526,
+        "success_2cm_5deg": 100.0
+      },
+      "Mneg": null,
+      "fallback_frames": 0,
+      "n_total": 600
+    },
+    {
+      "tag": "noise:20",
+      "axis": "noise",
+      "level": 20.0,
+      "label": "噪声 20",
+      "B1": {
+        "pos_median_cm": null,
+        "success": null,
+        "valid_rate": 0.0
+      },
+      "M": {
+        "n": 600,
+        "pos_median_cm": 0.5290851565026782,
+        "pos_p95_cm": 1.085126406218429,
+        "axis_median_deg": 1.8682978016236018,
+        "axis_p95_deg": 4.450484446598551,
+        "success_2cm_5deg": 97.83333333333334
+      },
+      "Mneg": null,
+      "fallback_frames": 600,
+      "n_total": 600
+    },
+    {
+      "tag": "blur:3",
+      "axis": "blur",
+      "level": 3.0,
+      "label": "模糊 3",
+      "B1": {
+        "pos_median_cm": 0.37082066390984003,
+        "success": 97.16666666666667,
+        "valid_rate": 1.0
+      },
+      "M": {
+        "n": 600,
+        "pos_median_cm": 0.2439872886916941,
+        "pos_p95_cm": 0.5124608683155091,
+        "axis_median_deg": 0.7467983422808167,
+        "axis_p95_deg": 2.568561957379874,
+        "success_2cm_5deg": 100.0
+      },
+      "Mneg": null,
+      "fallback_frames": 0,
+      "n_total": 600
+    },
+    {
+      "tag": "blur:5",
+      "axis": "blur",
+      "level": 5.0,
+      "label": "模糊 5",
+      "B1": {
+        "pos_median_cm": 0.5507170851205543,
+        "success": 79.66666666666666,
+        "valid_rate": 1.0
+      },
+      "M": {
+        "n": 600,
+        "pos_median_cm": 0.30609117394476365,
+        "pos_p95_cm": 0.6665077787998688,
+        "axis_median_deg": 0.7589257518105044,
+        "axis_p95_deg": 2.573897378928064,
+        "success_2cm_5deg": 100.0
+      },
+      "Mneg": null,
+      "fallback_frames": 0,
+      "n_total": 600
+    },
+    {
+      "tag": "downsample:2",
+      "axis": "downsample",
+      "level": 2.0,
+      "label": "降采样 2",
+      "B1": {
+        "pos_median_cm": 0.37495658266938037,
+        "success": 95.83333333333334,
+        "valid_rate": 1.0
+      },
+      "M": {
+        "n": 600,
+        "pos_median_cm": 0.2368965656934343,
+        "pos_p95_cm": 0.5013525363407398,
+        "axis_median_deg": 0.74335397568951,
+        "axis_p95_deg": 2.5709914406055887,
+        "success_2cm_5deg": 100.0
+      },
+      "Mneg": null,
+      "fallback_frames": 0,
+      "n_total": 600
+    },
+    {
+      "tag": "downsample:4",
+      "axis": "downsample",
+      "level": 4.0,
+      "label": "降采样 4",
+      "B1": {
+        "pos_median_cm": 0.4722404364928109,
+        "success": 69.83333333333334,
+        "valid_rate": 1.0
+      },
+      "M": {
+        "n": 600,
+        "pos_median_cm": 0.2695832876550842,
+        "pos_p95_cm": 0.5517197148529702,
+        "axis_median_deg": 0.7923265279648815,
+        "axis_p95_deg": 2.572532623893312,
+        "success_2cm_5deg": 100.0
+      },
+      "Mneg": null,
+      "fallback_frames": 0,
+      "n_total": 600
+    },
+    {
+      "tag": "f_error:-0.2",
+      "axis": "f_error",
+      "level": -0.2,
+      "label": "焦距算错 -0.2",
+      "B1": {
+        "pos_median_cm": 8.835986082140888,
+        "success": 0.0,
+        "valid_rate": 1.0
+      },
+      "M": {
+        "n": 600,
+        "pos_median_cm": 2.779214477629072,
+        "pos_p95_cm": 3.1798825494466985,
+        "axis_median_deg": 5.561994160502268,
+        "axis_p95_deg": 7.2228091566954715,
+        "success_2cm_5deg": 0.0
+      },
+      "Mneg": {
+        "n": 600,
+        "pos_median_cm": 3.17442107694961,
+        "pos_p95_cm": 3.5153665076599183,
+        "axis_median_deg": 5.669777083305588,
+        "axis_p95_deg": 7.29810409428253,
+        "success_2cm_5deg": 0.0
+      },
+      "fallback_frames": 0,
+      "n_total": 600
+    },
+    {
+      "tag": "f_error:-0.1",
+      "axis": "f_error",
+      "level": -0.1,
+      "label": "焦距算错 -0.1",
+      "B1": {
+        "pos_median_cm": 4.4443531718158535,
+        "success": 0.0,
+        "valid_rate": 1.0
+      },
+      "M": {
+        "n": 600,
+        "pos_median_cm": 2.104240282192155,
+        "pos_p95_cm": 2.3824151737293024,
+        "axis_median_deg": 2.5387245414165225,
+        "axis_p95_deg": 4.337245628583736,
+        "success_2cm_5deg": 20.833333333333336
+      },
+      "Mneg": null,
+      "fallback_frames": 0,
+      "n_total": 600
+    },
+    {
+      "tag": "f_error:0.1",
+      "axis": "f_error",
+      "level": 0.1,
+      "label": "焦距算错 0.1",
+      "B1": {
+        "pos_median_cm": 4.3465088470768345,
+        "success": 0.0,
+        "valid_rate": 1.0
+      },
+      "M": {
+        "n": 600,
+        "pos_median_cm": 2.271619815240829,
+        "pos_p95_cm": 2.5069766341099404,
+        "axis_median_deg": 2.7768387974797717,
+        "axis_p95_deg": 4.879040759800456,
+        "success_2cm_5deg": 2.5
+      },
+      "Mneg": null,
+      "fallback_frames": 0,
+      "n_total": 600
+    },
+    {
+      "tag": "f_error:0.2",
+      "axis": "f_error",
+      "level": 0.2,
+      "label": "焦距算错 0.2",
+      "B1": {
+        "pos_median_cm": 8.72423322121398,
+        "success": 0.0,
+        "valid_rate": 1.0
+      },
+      "M": {
+        "n": 600,
+        "pos_median_cm": 3.65298590007311,
+        "pos_p95_cm": 4.0674321415569015,
+        "axis_median_deg": 5.221674803448398,
+        "axis_p95_deg": 7.30037583590382,
+        "success_2cm_5deg": 0.0
+      },
+      "Mneg": {
+        "n": 600,
+        "pos_median_cm": 3.2428056208710947,
+        "pos_p95_cm": 3.4569856296898727,
+        "axis_median_deg": 5.309836091500918,
+        "axis_p95_deg": 7.441752219609911,
+        "success_2cm_5deg": 0.0
+      },
+      "fallback_frames": 0,
+      "n_total": 600
+    },
+    {
+      "tag": "cp_error:-10",
+      "axis": "cp_error",
+      "level": -10.0,
+      "label": "主点算错 -10",
+      "B1": {
+        "pos_median_cm": 2.872189957460368,
+        "success": 0.0,
+        "valid_rate": 1.0
+      },
+      "M": {
+        "n": 600,
+        "pos_median_cm": 2.9814079445208765,
+        "pos_p95_cm": 3.135320365007399,
+        "axis_median_deg": 1.8791577043499545,
+        "axis_p95_deg": 2.963366428260439,
+        "success_2cm_5deg": 0.0
+      },
+      "Mneg": null,
+      "fallback_frames": 0,
+      "n_total": 600
+    },
+    {
+      "tag": "cp_error:10",
+      "axis": "cp_error",
+      "level": 10.0,
+      "label": "主点算错 10",
+      "B1": {
+        "pos_median_cm": 3.1130845729405014,
+        "success": 0.0,
+        "valid_rate": 1.0
+      },
+      "M": {
+        "n": 600,
+        "pos_median_cm": 2.8136312872565474,
+        "pos_p95_cm": 2.936822339321304,
+        "axis_median_deg": 2.167718966809551,
+        "axis_p95_deg": 3.6699974823287467,
+        "success_2cm_5deg": 0.0
+      },
+      "Mneg": null,
+      "fallback_frames": 0,
+      "n_total": 600
+    }
+  ],
+  "cpu_seconds_total": 345.9
+}

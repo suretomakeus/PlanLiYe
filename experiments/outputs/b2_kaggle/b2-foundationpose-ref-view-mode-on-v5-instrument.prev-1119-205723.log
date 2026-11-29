@@ -1,0 +1,358 @@
+[{"stream_name":"stdout","time":1.209699365,"data":"[env] python 3.13.16\n"}
+,{"stream_name":"stdout","time":1.26661753,"data":"Thu Nov 19 11:03:11 2026       \n"}
+,{"stream_name":"stdout","time":1.267095194,"data":"+-----------------------------------------------------------------------------------------+\n"}
+,{"stream_name":"stdout","time":1.267115843,"data":"| NVIDIA-SMI 580.178.04             Driver Version: 580.178.04     CUDA Version: 13.0     |\n"}
+,{"stream_name":"stdout","time":1.267121695,"data":"+-----------------------------------------+------------------------+----------------------+\n"}
+,{"stream_name":"stdout","time":1.267126904,"data":"| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |\n"}
+,{"stream_name":"stdout","time":1.267132288,"data":"| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |\n"}
+,{"stream_name":"stdout","time":1.267137548,"data":"|                                         |                        |               MIG M. |\n"}
+,{"stream_name":"stdout","time":1.2671429459999999,"data":"|=========================================+========================+======================|\n"}
+,{"stream_name":"stdout","time":1.3405921809999999,"data":"|   0  Tesla T4                       Off |   00000000:00:04.0 Off |                    0 |\n"}
+,{"stream_name":"stdout","time":1.340619321,"data":"| N/A   53C    P8              9W /   70W |       0MiB /  15360MiB |      0%      Default |\n"}
+,{"stream_name":"stdout","time":1.340624924,"data":"|                                         |                        |                  N/A |\n"}
+,{"stream_name":"stdout","time":1.340629253,"data":"+-----------------------------------------+------------------------+----------------------+\n"}
+,{"stream_name":"stdout","time":1.340633592,"data":"|   1  Tesla T4                       Off |   00000000:00:05.0 Off |                    0 |\n"}
+,{"stream_name":"stdout","time":1.340637778,"data":"| N/A   62C    P8             15W /   70W |       0MiB /  15360MiB |      0%      Default |\n"}
+,{"stream_name":"stdout","time":1.340641829,"data":"|                                         |                        |                  N/A |\n"}
+,{"stream_name":"stdout","time":1.340646763,"data":"+-----------------------------------------+------------------------+----------------------+\n"}
+,{"stream_name":"stdout","time":1.341324393,"data":"\n"}
+,{"stream_name":"stdout","time":1.341337266,"data":"+-----------------------------------------------------------------------------------------+\n"}
+,{"stream_name":"stdout","time":1.341342233,"data":"| Processes:                                                                              |\n"}
+,{"stream_name":"stdout","time":1.341347129,"data":"|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |\n"}
+,{"stream_name":"stdout","time":1.341352207,"data":"|        ID   ID                                                               Usage      |\n"}
+,{"stream_name":"stdout","time":1.341357071,"data":"|=========================================================================================|\n"}
+,{"stream_name":"stdout","time":1.3431306410000001,"data":"|  No running processes found                                                             |\n"}
+,{"stream_name":"stdout","time":1.343145013,"data":"+-----------------------------------------------------------------------------------------+\n"}
+,{"stream_name":"stdout","time":1.9968691440000002,"data":"[data] b2_data = /kaggle/input/datasets/yeleewe/b2-foundationpose-data/b2_data/b2_data\n"}
+,{"stream_name":"stdout","time":1.9968980840000001,"data":"[data] runner = /kaggle/input/datasets/yeleewe/b2-foundationpose-data/run_b2_foundationpose.py\n"}
+,{"stream_name":"stdout","time":1.9969211260000002,"data":"\n"}
+,{"stream_name":"stdout","time":1.996924946,"data":"======================================================================\n"}
+,{"stream_name":"stdout","time":1.996929002,"data":"[step] git clone FoundationPose\n"}
+,{"stream_name":"stdout","time":1.996932752,"data":"+ git clone --depth 1 https://github.com/NVlabs/FoundationPose /kaggle/temp/FoundationPose\n"}
+,{"stream_name":"stderr","time":2.0472954,"data":"Cloning into '/kaggle/temp/FoundationPose'...\n"}
+,{"stream_name":"stdout","time":3.065556539,"data":"[step] git clone FoundationPose -\u003e rc=0  1s\n"}
+,{"stream_name":"stdout","time":3.065585686,"data":"\n"}
+,{"stream_name":"stdout","time":3.065591295,"data":"======================================================================\n"}
+,{"stream_name":"stdout","time":3.065595831,"data":"[step] apt update\n"}
+,{"stream_name":"stdout","time":3.065600311,"data":"+ apt-get update -qq\n"}
+,{"stream_name":"stderr","time":51.485782019,"data":"W: Skipping acquire of configured file 'main/source/Sources' as repository 'https://r2u.stat.illinois.edu/ubuntu noble InRelease' does not seem to provide it (sources.list entry misspelt?)\n"}
+,{"stream_name":"stdout","time":51.52237899,"data":"[step] apt update -\u003e rc=0  48s\n"}
+,{"stream_name":"stdout","time":51.522413156,"data":"\n"}
+,{"stream_name":"stdout","time":51.52241764,"data":"======================================================================\n"}
+,{"stream_name":"stdout","time":51.522421327,"data":"[step] apt install build deps\n"}
+,{"stream_name":"stdout","time":51.522424784,"data":"+ apt-get install -y -qq --no-install-recommends build-essential cmake git pybind11-dev libboost-system-dev libboost-program-options-dev libeigen3-dev libglvnd-dev libglx-dev libopengl-dev libgl1-mesa-dev libglu1-mesa-dev libegl1-mesa-dev libgl1-mesa-dri\n"}
+,{"stream_name":"stdout","time":57.233704474,"data":"Selecting previously unselected package libboost-program-options1.83.0:amd64.\r\n"}
+,{"stream_name":"stdout","time":57.96235598,"data":"(Reading database ... \r(Reading database ... 5%\r(Reading database ... 10%\r(Reading database ... 15%\r(Reading database ... 20%\r(Reading database ... 25%\r(Reading database ... 30%\r(Reading database ... 35%\r(Reading database ... 40%\r(Reading database ... 45%\r(Reading database ... 50%\r(Reading database ... 55%\r(Reading database ... 60%\r(Reading database ... 65%\r(Reading database ... 70%\r(Reading database ... 75%\r(Reading database ... 80%\r(Reading database ... 85%\r(Reading database ... 90%\r(Reading database ... 95%\r(Reading database ... 100%\r(Reading database ... 130198 files and directories currently installed.)\r\n"}
+,{"stream_name":"stdout","time":57.966954885,"data":"Preparing to unpack .../00-libboost-program-options1.83.0_1.83.0-2.1ubuntu3.2_amd64.deb ...\r\n"}
+,{"stream_name":"stdout","time":57.984521271,"data":"Unpacking libboost-program-options1.83.0:amd64 (1.83.0-2.1ubuntu3.2) ...\r\n"}
+,{"stream_name":"stdout","time":58.085415891,"data":"Selecting previously unselected package libboost-program-options1.83-dev:amd64.\r\n"}
+,{"stream_name":"stdout","time":58.098467883,"data":"Preparing to unpack .../01-libboost-program-options1.83-dev_1.83.0-2.1ubuntu3.2_amd64.deb ...\r\n"}
+,{"stream_name":"stdout","time":58.108986821,"data":"Unpacking libboost-program-options1.83-dev:amd64 (1.83.0-2.1ubuntu3.2) ...\r\n"}
+,{"stream_name":"stdout","time":58.190622414,"data":"Selecting previously unselected package libboost-program-options-dev:amd64.\r\n"}
+,{"stream_name":"stdout","time":58.20462418,"data":"Preparing to unpack .../02-libboost-program-options-dev_1.83.0.1ubuntu2_amd64.deb ...\r\n"}
+,{"stream_name":"stdout","time":58.214956247,"data":"Unpacking libboost-program-options-dev:amd64 (1.83.0.1ubuntu2) ...\r\n"}
+,{"stream_name":"stdout","time":58.276329513,"data":"Selecting previously unselected package libglx-dev:amd64.\r\n"}
+,{"stream_name":"stdout","time":58.28935927,"data":"Preparing to unpack .../03-libglx-dev_1.7.0-1build1_amd64.deb ...\r\n"}
+,{"stream_name":"stdout","time":58.299599507,"data":"Unpacking libglx-dev:amd64 (1.7.0-1build1) ...\r\n"}
+,{"stream_name":"stdout","time":58.377643303,"data":"Selecting previously unselected package libgl-dev:amd64.\r\n"}
+,{"stream_name":"stdout","time":58.390893755,"data":"Preparing to unpack .../04-libgl-dev_1.7.0-1build1_amd64.deb ...\r\n"}
+,{"stream_name":"stdout","time":58.401603544,"data":"Unpacking libgl-dev:amd64 (1.7.0-1build1) ...\r\n"}
+,{"stream_name":"stdout","time":58.468801895,"data":"Selecting previously unselected package libegl-dev:amd64.\r\n"}
+,{"stream_name":"stdout","time":58.482269427,"data":"Preparing to unpack .../05-libegl-dev_1.7.0-1build1_amd64.deb ...\r\n"}
+,{"stream_name":"stdout","time":58.49156911,"data":"Unpacking libegl-dev:amd64 (1.7.0-1build1) ...\r\n"}
+,{"stream_name":"stdout","time":58.581417426,"data":"Preparing to unpack .../06-libgl1-mesa-dri_25.2.8-0ubuntu0.24.04.5_amd64.deb ...\r\n"}
+,{"stream_name":"stdout","time":58.62543827,"data":"Unpacking libgl1-mesa-dri:amd64 (25.2.8-0ubuntu0.24.04.5) over (25.2.8-0ubuntu0.24.04.4) ...\r\n"}
+,{"stream_name":"stdout","time":58.786917937,"data":"Preparing to unpack .../07-libglx-mesa0_25.2.8-0ubuntu0.24.04.5_amd64.deb ...\r\n"}
+,{"stream_name":"stdout","time":58.813216182,"data":"Unpacking libglx-mesa0:amd64 (25.2.8-0ubuntu0.24.04.5) over (25.2.8-0ubuntu0.24.04.4) ...\r\n"}
+,{"stream_name":"stdout","time":58.954277276,"data":"Preparing to unpack .../08-libegl-mesa0_25.2.8-0ubuntu0.24.04.5_amd64.deb ...\r\n"}
+,{"stream_name":"stdout","time":58.981955196,"data":"Unpacking libegl-mesa0:amd64 (25.2.8-0ubuntu0.24.04.5) over (25.2.8-0ubuntu0.24.04.4) ...\r\n"}
+,{"stream_name":"stdout","time":59.125490739,"data":"Preparing to unpack .../09-libgbm1_25.2.8-0ubuntu0.24.04.5_amd64.deb ...\r\n"}
+,{"stream_name":"stdout","time":59.154009258,"data":"Unpacking libgbm1:amd64 (25.2.8-0ubuntu0.24.04.5) over (25.2.8-0ubuntu0.24.04.4) ...\r\n"}
+,{"stream_name":"stdout","time":59.300491384,"data":"Preparing to unpack .../10-mesa-libgallium_25.2.8-0ubuntu0.24.04.5_amd64.deb ...\r\n"}
+,{"stream_name":"stdout","time":59.330310716,"data":"Unpacking mesa-libgallium:amd64 (25.2.8-0ubuntu0.24.04.5) over (25.2.8-0ubuntu0.24.04.4) ...\r\n"}
+,{"stream_name":"stdout","time":59.629967441,"data":"Selecting previously unselected package libglvnd-core-dev:amd64.\r\n"}
+,{"stream_name":"stdout","time":59.643428684,"data":"Preparing to unpack .../11-libglvnd-core-dev_1.7.0-1build1_amd64.deb ...\r\n"}
+,{"stream_name":"stdout","time":59.65413343,"data":"Unpacking libglvnd-core-dev:amd64 (1.7.0-1build1) ...\r\n"}
+,{"stream_name":"stdout","time":59.724707533,"data":"Selecting previously unselected package libgles1:amd64.\r\n"}
+,{"stream_name":"stdout","time":59.737912646,"data":"Preparing to unpack .../12-libgles1_1.7.0-1build1_amd64.deb ...\r\n"}
+,{"stream_name":"stdout","time":59.746446336,"data":"Unpacking libgles1:amd64 (1.7.0-1build1) ...\r\n"}
+,{"stream_name":"stdout","time":59.806364751,"data":"Selecting previously unselected package libgles-dev:amd64.\r\n"}
+,{"stream_name":"stdout","time":59.819645683,"data":"Preparing to unpack .../13-libgles-dev_1.7.0-1build1_amd64.deb ...\r\n"}
+,{"stream_name":"stdout","time":59.829175352,"data":"Unpacking libgles-dev:amd64 (1.7.0-1build1) ...\r\n"}
+,{"stream_name":"stdout","time":59.896001566,"data":"Selecting previously unselected package libopengl-dev:amd64.\r\n"}
+,{"stream_name":"stdout","time":59.909147739,"data":"Preparing to unpack .../14-libopengl-dev_1.7.0-1build1_amd64.deb ...\r\n"}
+,{"stream_name":"stdout","time":59.918601428,"data":"Unpacking libopengl-dev:amd64 (1.7.0-1build1) ...\r\n"}
+,{"stream_name":"stdout","time":59.981270388,"data":"Selecting previously unselected package libglvnd-dev:amd64.\r\n"}
+,{"stream_name":"stdout","time":59.993753717,"data":"Preparing to unpack .../15-libglvnd-dev_1.7.0-1build1_amd64.deb ...\r\n"}
+,{"stream_name":"stdout","time":60.003560241,"data":"Unpacking libglvnd-dev:amd64 (1.7.0-1build1) ...\r\n"}
+,{"stream_name":"stdout","time":60.0644871,"data":"Selecting previously unselected package libegl1-mesa-dev:amd64.\r\n"}
+,{"stream_name":"stdout","time":60.077407795,"data":"Preparing to unpack .../16-libegl1-mesa-dev_25.2.8-0ubuntu0.24.04.5_amd64.deb ...\r\n"}
+,{"stream_name":"stdout","time":60.087029765,"data":"Unpacking libegl1-mesa-dev:amd64 (25.2.8-0ubuntu0.24.04.5) ...\r\n"}
+,{"stream_name":"stdout","time":60.157851757,"data":"Selecting previously unselected package libglu1-mesa:amd64.\r\n"}
+,{"stream_name":"stdout","time":60.1708503,"data":"Preparing to unpack .../17-libglu1-mesa_9.0.2-1.1build1_amd64.deb ...\r\n"}
+,{"stream_name":"stdout","time":60.180220211,"data":"Unpacking libglu1-mesa:amd64 (9.0.2-1.1build1) ...\r\n"}
+,{"stream_name":"stdout","time":60.243115809,"data":"Selecting previously unselected package libglu1-mesa-dev:amd64.\r\n"}
+,{"stream_name":"stdout","time":60.256137171,"data":"Preparing to unpack .../18-libglu1-mesa-dev_9.0.2-1.1build1_amd64.deb ...\r\n"}
+,{"stream_name":"stdout","time":60.265010323,"data":"Unpacking libglu1-mesa-dev:amd64 (9.0.2-1.1build1) ...\r\n"}
+,{"stream_name":"stdout","time":60.33494625,"data":"Selecting previously unselected package pybind11-dev.\r\n"}
+,{"stream_name":"stdout","time":60.348236158,"data":"Preparing to unpack .../19-pybind11-dev_2.11.1-2_all.deb ...\r\n"}
+,{"stream_name":"stdout","time":60.357051776,"data":"Unpacking pybind11-dev (2.11.1-2) ...\r\n"}
+,{"stream_name":"stdout","time":60.431032247,"data":"Selecting previously unselected package libeigen3-dev.\r\n"}
+,{"stream_name":"stdout","time":60.443732084,"data":"Preparing to unpack .../20-libeigen3-dev_3.4.0-4build0.1_all.deb ...\r\n"}
+,{"stream_name":"stdout","time":60.453089876,"data":"Unpacking libeigen3-dev (3.4.0-4build0.1) ...\r\n"}
+,{"stream_name":"stdout","time":60.619529169,"data":"Selecting previously unselected package libgl1-mesa-dev:amd64.\r\n"}
+,{"stream_name":"stdout","time":60.633239582,"data":"Preparing to unpack .../21-libgl1-mesa-dev_25.2.8-0ubuntu0.24.04.5_amd64.deb ...\r\n"}
+,{"stream_name":"stdout","time":60.642171909,"data":"Unpacking libgl1-mesa-dev:amd64 (25.2.8-0ubuntu0.24.04.5) ...\r\n"}
+,{"stream_name":"stdout","time":60.750170688,"data":"Setting up libboost-program-options1.83.0:amd64 (1.83.0-2.1ubuntu3.2) ...\r\n"}
+,{"stream_name":"stdout","time":60.776438509,"data":"Setting up mesa-libgallium:amd64 (25.2.8-0ubuntu0.24.04.5) ...\r\n"}
+,{"stream_name":"stdout","time":60.803285756,"data":"Setting up libglvnd-core-dev:amd64 (1.7.0-1build1) ...\r\n"}
+,{"stream_name":"stdout","time":60.831419325,"data":"Setting up libgbm1:amd64 (25.2.8-0ubuntu0.24.04.5) ...\r\n"}
+,{"stream_name":"stdout","time":60.858389017,"data":"Setting up libgl1-mesa-dri:amd64 (25.2.8-0ubuntu0.24.04.5) ...\r\n"}
+,{"stream_name":"stdout","time":60.893430178,"data":"Setting up libboost-program-options1.83-dev:amd64 (1.83.0-2.1ubuntu3.2) ...\r\n"}
+,{"stream_name":"stdout","time":60.916698078,"data":"Setting up pybind11-dev (2.11.1-2) ...\r\n"}
+,{"stream_name":"stdout","time":60.943276456,"data":"Setting up libegl-mesa0:amd64 (25.2.8-0ubuntu0.24.04.5) ...\r\n"}
+,{"stream_name":"stdout","time":60.967884676,"data":"Setting up libboost-program-options-dev:amd64 (1.83.0.1ubuntu2) ...\r\n"}
+,{"stream_name":"stdout","time":60.989400426,"data":"Setting up libgles1:amd64 (1.7.0-1build1) ...\r\n"}
+,{"stream_name":"stdout","time":61.014826271,"data":"Setting up libeigen3-dev (3.4.0-4build0.1) ...\r\n"}
+,{"stream_name":"stdout","time":61.049962047,"data":"Setting up libglx-dev:amd64 (1.7.0-1build1) ...\r\n"}
+,{"stream_name":"stdout","time":61.08025132,"data":"Setting up libglu1-mesa:amd64 (9.0.2-1.1build1) ...\r\n"}
+,{"stream_name":"stdout","time":61.112212764,"data":"Setting up libopengl-dev:amd64 (1.7.0-1build1) ...\r\n"}
+,{"stream_name":"stdout","time":61.140240586,"data":"Setting up libgl-dev:amd64 (1.7.0-1build1) ...\r\n"}
+,{"stream_name":"stdout","time":61.168200408,"data":"Setting up libglx-mesa0:amd64 (25.2.8-0ubuntu0.24.04.5) ...\r\n"}
+,{"stream_name":"stdout","time":61.195397318,"data":"Setting up libegl-dev:amd64 (1.7.0-1build1) ...\r\n"}
+,{"stream_name":"stdout","time":61.221437271,"data":"Setting up libglu1-mesa-dev:amd64 (9.0.2-1.1build1) ...\r\n"}
+,{"stream_name":"stdout","time":61.248920089,"data":"Setting up libgles-dev:amd64 (1.7.0-1build1) ...\r\n"}
+,{"stream_name":"stdout","time":61.277497617,"data":"Setting up libglvnd-dev:amd64 (1.7.0-1build1) ...\r\n"}
+,{"stream_name":"stdout","time":61.304594645,"data":"Setting up libgl1-mesa-dev:amd64 (25.2.8-0ubuntu0.24.04.5) ...\r\n"}
+,{"stream_name":"stdout","time":61.331039827,"data":"Setting up libegl1-mesa-dev:amd64 (25.2.8-0ubuntu0.24.04.5) ...\r\n"}
+,{"stream_name":"stdout","time":61.363216901,"data":"Processing triggers for libc-bin (2.39-0ubuntu8.9) ...\r\n"}
+,{"stream_name":"stdout","time":61.673417226,"data":"/sbin/ldconfig.real: /usr/local/lib/libtbbbind_2_5.so.3 is not a symbolic link\r\n"}
+,{"stream_name":"stdout","time":61.673446893,"data":"\r\n"}
+,{"stream_name":"stdout","time":61.673496825,"data":"/sbin/ldconfig.real: /usr/local/lib/libur_adapter_level_zero.so.0 is not a symbolic link\r\n"}
+,{"stream_name":"stdout","time":61.67351069,"data":"\r\n"}
+,{"stream_name":"stdout","time":61.67351571,"data":"/sbin/ldconfig.real: /usr/local/lib/libtcm.so.1 is not a symbolic link\r\n"}
+,{"stream_name":"stdout","time":61.673519667,"data":"\r\n"}
+,{"stream_name":"stdout","time":61.673692052,"data":"/sbin/ldconfig.real: /usr/local/lib/libtbbbind.so.3 is not a symbolic link\r\n"}
+,{"stream_name":"stdout","time":61.673706824,"data":"\r\n"}
+,{"stream_name":"stdout","time":61.673710729,"data":"/sbin/ldconfig.real: /usr/local/lib/libur_adapter_level_zero_v2.so.0 is not a symbolic link\r\n"}
+,{"stream_name":"stdout","time":61.673714339,"data":"\r\n"}
+,{"stream_name":"stdout","time":61.67371757,"data":"/sbin/ldconfig.real: /usr/local/lib/libtbbbind_2_0.so.3 is not a symbolic link\r\n"}
+,{"stream_name":"stdout","time":61.673720949,"data":"\r\n"}
+,{"stream_name":"stdout","time":61.673724089,"data":"/sbin/ldconfig.real: /usr/local/lib/libur_loader.so.0 is not a symbolic link\r\n"}
+,{"stream_name":"stdout","time":61.673732739,"data":"\r\n"}
+,{"stream_name":"stdout","time":61.673737166,"data":"/sbin/ldconfig.real: /usr/local/lib/libtbb.so.12 is not a symbolic link\r\n"}
+,{"stream_name":"stdout","time":61.673739494,"data":"\r\n"}
+,{"stream_name":"stdout","time":61.673741584,"data":"/sbin/ldconfig.real: /usr/local/lib/libumf.so.1 is not a symbolic link\r\n"}
+,{"stream_name":"stdout","time":61.673743847,"data":"\r\n"}
+,{"stream_name":"stdout","time":61.673861761,"data":"/sbin/ldconfig.real: /usr/local/lib/libur_adapter_opencl.so.0 is not a symbolic link\r\n"}
+,{"stream_name":"stdout","time":61.673883133,"data":"\r\n"}
+,{"stream_name":"stdout","time":61.673887694,"data":"/sbin/ldconfig.real: /usr/local/lib/libtcm_debug.so.1 is not a symbolic link\r\n"}
+,{"stream_name":"stdout","time":61.673891558,"data":"\r\n"}
+,{"stream_name":"stdout","time":61.673895165,"data":"/sbin/ldconfig.real: /usr/local/lib/libtbbmalloc_proxy.so.2 is not a symbolic link\r\n"}
+,{"stream_name":"stdout","time":61.67389914,"data":"\r\n"}
+,{"stream_name":"stdout","time":61.673915263,"data":"/sbin/ldconfig.real: /usr/local/lib/libtbbmalloc.so.2 is not a symbolic link\r\n"}
+,{"stream_name":"stdout","time":61.673919522,"data":"\r\n"}
+,{"stream_name":"stdout","time":61.673932754,"data":"/sbin/ldconfig.real: /usr/local/lib/libhwloc.so.15 is not a symbolic link\r\n"}
+,{"stream_name":"stdout","time":61.673936892,"data":"\r\n"}
+,{"stream_name":"stdout","time":62.815056313,"data":"[step] apt install build deps -\u003e rc=0  11s\n"}
+,{"stream_name":"stdout","time":62.81508388,"data":"[env] CUDA_HOME=/usr/local/cuda\n"}
+,{"stream_name":"stdout","time":62.815088482,"data":"\n"}
+,{"stream_name":"stdout","time":62.815092074,"data":"======================================================================\n"}
+,{"stream_name":"stdout","time":62.815095935,"data":"[step] pip install requirements\n"}
+,{"stream_name":"stdout","time":62.815099404,"data":"+ /usr/bin/python3 -m pip install -q -r /kaggle/temp/FoundationPose/requirements.txt\n"}
+,{"stream_name":"stdout","time":98.520735274,"data":"[step] pip install requirements -\u003e rc=0  36s\n"}
+,{"stream_name":"stdout","time":98.520767286,"data":"\n"}
+,{"stream_name":"stdout","time":98.520790935,"data":"======================================================================\n"}
+,{"stream_name":"stdout","time":98.520796464,"data":"[step] pip install gdown\n"}
+,{"stream_name":"stdout","time":98.5208012,"data":"+ /usr/bin/python3 -m pip install -q gdown\n"}
+,{"stream_name":"stdout","time":100.173043427,"data":"[step] pip install gdown -\u003e rc=0  2s\n"}
+,{"stream_name":"stdout","time":100.173081006,"data":"\n"}
+,{"stream_name":"stdout","time":100.173086974,"data":"======================================================================\n"}
+,{"stream_name":"stdout","time":100.173092191,"data":"[step] 验证 torch+cuda\n"}
+,{"stream_name":"stdout","time":100.173098048,"data":"+ /usr/bin/python3 -c import torch;print(torch.__version__, torch.cuda.is_available())\n"}
+,{"stream_name":"stdout","time":107.532327415,"data":"2.11.0+cu130 True\n"}
+,{"stream_name":"stdout","time":110.269499905,"data":"[step] 验证 torch+cuda -\u003e rc=0  10s\n"}
+,{"stream_name":"stdout","time":110.269535054,"data":"\n"}
+,{"stream_name":"stdout","time":110.26953916,"data":"======================================================================\n"}
+,{"stream_name":"stdout","time":110.269542441,"data":"[step] pip install pytorch3d\n"}
+,{"stream_name":"stdout","time":110.269545797,"data":"+ /usr/bin/python3 -m pip install -q --no-build-isolation git+https://github.com/facebookresearch/pytorch3d.git\n"}
+,{"stream_name":"stdout","time":910.710498512,"data":"[step] pip install pytorch3d -\u003e rc=0  800s\n"}
+,{"stream_name":"stdout","time":910.710561455,"data":"\n"}
+,{"stream_name":"stdout","time":910.71056618,"data":"======================================================================\n"}
+,{"stream_name":"stdout","time":910.710569693,"data":"[step] pip install nvdiffrast\n"}
+,{"stream_name":"stdout","time":910.710573238,"data":"+ /usr/bin/python3 -m pip install -q --no-build-isolation git+https://github.com/NVlabs/nvdiffrast.git\n"}
+,{"stream_name":"stdout","time":1046.427427142,"data":"[step] pip install nvdiffrast -\u003e rc=0  136s\n"}
+,{"stream_name":"stdout","time":1046.427479961,"data":"\n"}
+,{"stream_name":"stdout","time":1046.4274842,"data":"======================================================================\n"}
+,{"stream_name":"stdout","time":1046.427487417,"data":"[step] pip install pybind11\n"}
+,{"stream_name":"stdout","time":1046.427490423,"data":"+ /usr/bin/python3 -m pip install -q pybind11\n"}
+,{"stream_name":"stdout","time":1048.07506181,"data":"[step] pip install pybind11 -\u003e rc=0  2s\n"}
+,{"stream_name":"stdout","time":1048.075099795,"data":"\n"}
+,{"stream_name":"stdout","time":1048.075103796,"data":"======================================================================\n"}
+,{"stream_name":"stdout","time":1048.07510724,"data":"[step] cmake+make mycpp\n"}
+,{"stream_name":"stdout","time":1048.075110436,"data":"+ bash -c cd /kaggle/temp/FoundationPose/mycpp \u0026\u0026 rm -rf build \u0026\u0026 mkdir -p build \u0026\u0026 cd build \u0026\u0026 cmake .. -DCMAKE_BUILD_TYPE=Release -DPYTHON_EXECUTABLE=$(which /usr/bin/python3) -Dpybind11_DIR=$(/usr/bin/python3 -m pybind11 --cmakedir) \u0026\u0026 make -j$(nproc)\n"}
+,{"stream_name":"stdout","time":1048.883826913,"data":"-- The C compiler identification is GNU 13.3.0\n"}
+,{"stream_name":"stdout","time":1048.986488615,"data":"-- The CXX compiler identification is GNU 13.3.0\n"}
+,{"stream_name":"stdout","time":1049.017015932,"data":"-- Detecting C compiler ABI info\n"}
+,{"stream_name":"stdout","time":1049.149443007,"data":"-- Detecting C compiler ABI info - done\n"}
+,{"stream_name":"stdout","time":1049.170728753,"data":"-- Check for working C compiler: /usr/bin/cc - skipped\n"}
+,{"stream_name":"stdout","time":1049.172386506,"data":"-- Detecting C compile features\n"}
+,{"stream_name":"stdout","time":1049.173945503,"data":"-- Detecting C compile features - done\n"}
+,{"stream_name":"stdout","time":1049.199582312,"data":"-- Detecting CXX compiler ABI info\n"}
+,{"stream_name":"stdout","time":1049.285470842,"data":"-- Detecting CXX compiler ABI info - done\n"}
+,{"stream_name":"stdout","time":1049.308209906,"data":"-- Check for working CXX compiler: /usr/bin/c++ - skipped\n"}
+,{"stream_name":"stdout","time":1049.308796523,"data":"-- Detecting CXX compile features\n"}
+,{"stream_name":"stdout","time":1049.309956187,"data":"-- Detecting CXX compile features - done\n"}
+,{"stream_name":"stderr","time":1049.322956394,"data":"CMake Warning (dev) at CMakeLists.txt:10 (find_package):\n"}
+,{"stream_name":"stderr","time":1049.32297627,"data":"  Policy CMP0167 is not set: The FindBoost module is removed.  Run \"cmake\n"}
+,{"stream_name":"stderr","time":1049.322982555,"data":"  --help-policy CMP0167\" for policy details.  Use the cmake_policy command to\n"}
+,{"stream_name":"stderr","time":1049.32298748,"data":"  set the policy and suppress this warning.\n"}
+,{"stream_name":"stderr","time":1049.322992046,"data":"\n"}
+,{"stream_name":"stderr","time":1049.322996413,"data":"This warning is for project developers.  Use -Wno-dev to suppress it.\n"}
+,{"stream_name":"stderr","time":1049.323000974,"data":"\n"}
+,{"stream_name":"stdout","time":1049.35381618,"data":"-- Found Boost: /usr/lib/x86_64-linux-gnu/cmake/Boost-1.83.0/BoostConfig.cmake (found version \"1.83.0\") found components: system program_options\n"}
+,{"stream_name":"stdout","time":1049.666675852,"data":"-- Found OpenMP_C: -fopenmp (found version \"4.5\")\n"}
+,{"stream_name":"stdout","time":1049.773504854,"data":"-- Found OpenMP_CXX: -fopenmp (found version \"4.5\")\n"}
+,{"stream_name":"stdout","time":1049.774093252,"data":"-- Found OpenMP: TRUE (found version \"4.5\")\n"}
+,{"stream_name":"stderr","time":1049.792907123,"data":"CMake Warning (dev) at /usr/local/lib/python3.13/dist-packages/pybind11/share/cmake/pybind11/FindPythonLibsNew.cmake:101 (message):\n"}
+,{"stream_name":"stderr","time":1049.792933955,"data":"  Policy CMP0148 is not set: The FindPythonInterp and FindPythonLibs modules\n"}
+,{"stream_name":"stderr","time":1049.792937257,"data":"  are removed.  Run \"cmake --help-policy CMP0148\" for policy details.  Use\n"}
+,{"stream_name":"stderr","time":1049.792939719,"data":"  the cmake_policy command to set the policy and suppress this warning, or\n"}
+,{"stream_name":"stderr","time":1049.792941982,"data":"  preferably upgrade to using FindPython, either by calling it explicitly\n"}
+,{"stream_name":"stderr","time":1049.79294422,"data":"  before pybind11, or by setting PYBIND11_FINDPYTHON ON before pybind11.\n"}
+,{"stream_name":"stderr","time":1049.792946533,"data":"Call Stack (most recent call first):\n"}
+,{"stream_name":"stderr","time":1049.792948782,"data":"  /usr/local/lib/python3.13/dist-packages/pybind11/share/cmake/pybind11/pybind11Tools.cmake:44 (find_package)\n"}
+,{"stream_name":"stderr","time":1049.792951095,"data":"  /usr/local/lib/python3.13/dist-packages/pybind11/share/cmake/pybind11/pybind11Common.cmake:243 (include)\n"}
+,{"stream_name":"stderr","time":1049.79295337,"data":"  /usr/local/lib/python3.13/dist-packages/pybind11/share/cmake/pybind11/pybind11Config.cmake:257 (include)\n"}
+,{"stream_name":"stderr","time":1049.792955725,"data":"  CMakeLists.txt:13 (find_package)\n"}
+,{"stream_name":"stderr","time":1049.792957908,"data":"This warning is for project developers.  Use -Wno-dev to suppress it.\n"}
+,{"stream_name":"stderr","time":1049.792960139,"data":"\n"}
+,{"stream_name":"stdout","time":1049.907152537,"data":"-- Found PythonInterp: /usr/bin/python3 (found suitable version \"3.13.16\", minimum required is \"3.9\")\n"}
+,{"stream_name":"stdout","time":1050.023888943,"data":"-- Found PythonLibs: /usr/lib/x86_64-linux-gnu/libpython3.13.so\n"}
+,{"stream_name":"stdout","time":1050.030924556,"data":"-- Performing Test HAS_FLTO_AUTO\n"}
+,{"stream_name":"stdout","time":1050.339298106,"data":"-- Performing Test HAS_FLTO_AUTO - Success\n"}
+,{"stream_name":"stdout","time":1050.340389437,"data":"-- Found pybind11: /usr/local/lib/python3.13/dist-packages/pybind11/include (found version \"3.1.0\")\n"}
+,{"stream_name":"stdout","time":1050.341301876,"data":"-- Configuring done (1.7s)\n"}
+,{"stream_name":"stdout","time":1050.35040389,"data":"-- Generating done (0.0s)\n"}
+,{"stream_name":"stdout","time":1050.351033145,"data":"-- Build files have been written to: /kaggle/temp/FoundationPose/mycpp/build\n"}
+,{"stream_name":"stdout","time":1050.385169112,"data":"[ 33%] Building CXX object CMakeFiles/mycpp.dir/src/app/pybind_api.cpp.o\n"}
+,{"stream_name":"stdout","time":1050.385627194,"data":"[ 66%] Building CXX object CMakeFiles/mycpp.dir/src/Utils.cpp.o\n"}
+,{"stream_name":"stderr","time":1054.325097924,"data":"/kaggle/temp/FoundationPose/mycpp/src/app/pybind_api.cpp: In function ‘vectorMatrix4f cluster_poses(float, float, const vectorMatrix4f\u0026, const vectorMatrix4f\u0026)’:\n"}
+,{"stream_name":"stderr","time":1054.32513696,"data":"/kaggle/temp/FoundationPose/mycpp/src/app/pybind_api.cpp:26:38: warning: format ‘%d’ expects argument of type ‘int’, but argument 2 has type ‘std::vector\u003cEigen::Matrix\u003cfloat, 4, 4\u003e, Eigen::aligned_allocator\u003cEigen::Matrix\u003cfloat, 4, 4\u003e \u003e \u003e::size_type’ {aka ‘long unsigned int’} [-Wformat=]\n"}
+,{"stream_name":"stderr","time":1054.325151887,"data":"   26 |   printf(\"num original candidates = %d\\n\",poses_in.size());\n"}
+,{"stream_name":"stderr","time":1054.325154642,"data":"      |                                     ~^    ~~~~~~~~~~~~~~~\n"}
+,{"stream_name":"stderr","time":1054.32516842,"data":"      |                                      |                 |\n"}
+,{"stream_name":"stderr","time":1054.325170932,"data":"      |                                      int               std::vector\u003cEigen::Matrix\u003cfloat, 4, 4\u003e, Eigen::aligned_allocator\u003cEigen::Matrix\u003cfloat, 4, 4\u003e \u003e \u003e::size_type {aka long unsigned int}\n"}
+,{"stream_name":"stderr","time":1054.325173698,"data":"      |                                     %ld\n"}
+,{"stream_name":"stderr","time":1054.417098712,"data":"/kaggle/temp/FoundationPose/mycpp/src/app/pybind_api.cpp:66:42: warning: format ‘%d’ expects argument of type ‘int’, but argument 2 has type ‘std::vector\u003cEigen::Matrix\u003cfloat, 4, 4\u003e, Eigen::aligned_allocator\u003cEigen::Matrix\u003cfloat, 4, 4\u003e \u003e \u003e::size_type’ {aka ‘long unsigned int’} [-Wformat=]\n"}
+,{"stream_name":"stderr","time":1054.417136573,"data":"   66 |   printf(\"num of pose after clustering: %d\\n\",poses_out.size());\n"}
+,{"stream_name":"stderr","time":1054.417142764,"data":"      |                                         ~^    ~~~~~~~~~~~~~~~~\n"}
+,{"stream_name":"stderr","time":1054.417147282,"data":"      |                                          |                  |\n"}
+,{"stream_name":"stderr","time":1054.41715132,"data":"      |                                          int                std::vector\u003cEigen::Matrix\u003cfloat, 4, 4\u003e, Eigen::aligned_allocator\u003cEigen::Matrix\u003cfloat, 4, 4\u003e \u003e \u003e::size_type {aka long unsigned int}\n"}
+,{"stream_name":"stderr","time":1054.417156183,"data":"      |                                         %ld\n"}
+,{"stream_name":"stdout","time":1058.54413596,"data":"[100%] Linking CXX shared module mycpp.cpython-313-x86_64-linux-gnu.so\n"}
+,{"stream_name":"stdout","time":1062.048969956,"data":"[100%] Built target mycpp\n"}
+,{"stream_name":"stdout","time":1062.079822384,"data":"[step] cmake+make mycpp -\u003e rc=0  14s\n"}
+,{"stream_name":"stdout","time":1062.079851886,"data":"\n"}
+,{"stream_name":"stdout","time":1062.07985643,"data":"======================================================================\n"}
+,{"stream_name":"stdout","time":1062.0798604,"data":"[step] 验证 mycpp 可导入\n"}
+,{"stream_name":"stdout","time":1062.079864576,"data":"+ /usr/bin/python3 -c import sys;sys.path.insert(0,'/kaggle/temp/FoundationPose/mycpp/build');import mycpp;print('mycpp ok', hasattr(mycpp,'cluster_poses'))\n"}
+,{"stream_name":"stdout","time":1062.176317193,"data":"mycpp ok True\n"}
+,{"stream_name":"stdout","time":1062.190855169,"data":"[step] 验证 mycpp 可导入 -\u003e rc=0  0s\n"}
+,{"stream_name":"stdout","time":1062.190875114,"data":"\n"}
+,{"stream_name":"stdout","time":1062.190879156,"data":"======================================================================\n"}
+,{"stream_name":"stdout","time":1062.19088292,"data":"[step] kaolin 源码安装（best-effort）\n"}
+,{"stream_name":"stdout","time":1062.190887075,"data":"+ bash -c cd /kaggle/temp \u0026\u0026 (git clone --depth 1 https://github.com/NVIDIAGameWorks/kaolin || true) \u0026\u0026 cd kaolin \u0026\u0026 /usr/bin/python3 -m pip install -q --no-build-isolation -e .\n"}
+,{"stream_name":"stderr","time":1062.194925877,"data":"Cloning into 'kaolin'...\n"}
+,{"stream_name":"stdout","time":1512.237372506,"data":"[step] kaolin 源码安装（best-effort） -\u003e rc=0  450s\n"}
+,{"stream_name":"stdout","time":1512.237417792,"data":"\n"}
+,{"stream_name":"stdout","time":1512.237423547,"data":"======================================================================\n"}
+,{"stream_name":"stdout","time":1512.237428309,"data":"[step] mycuda 编译（best-effort）\n"}
+,{"stream_name":"stdout","time":1512.237433075,"data":"+ bash -c cd /kaggle/temp/FoundationPose/bundlesdf/mycuda \u0026\u0026 /usr/bin/python3 -m pip install -q --no-build-isolation -e .\n"}
+,{"stream_name":"stderr","time":1554.685175869,"data":"  error: subprocess-exited-with-error\n"}
+,{"stream_name":"stderr","time":1554.685228401,"data":"  \n"}
+,{"stream_name":"stderr","time":1554.685235888,"data":"  × Building editable for common (pyproject.toml) did not run successfully.\n"}
+,{"stream_name":"stderr","time":1554.685242449,"data":"  │ exit code: 1\n"}
+,{"stream_name":"stderr","time":1554.685247432,"data":"  ╰─\u003e No available output.\n"}
+,{"stream_name":"stderr","time":1554.685252941,"data":"  \n"}
+,{"stream_name":"stderr","time":1554.685257278,"data":"  note: This error originates from a subprocess, and is likely not a problem with pip.\n"}
+,{"stream_name":"stderr","time":1554.68610893,"data":"  ERROR: Failed building editable for common\n"}
+,{"stream_name":"stderr","time":1554.687710479,"data":"error: failed-wheel-build-for-install\n"}
+,{"stream_name":"stderr","time":1554.687725422,"data":"\n"}
+,{"stream_name":"stderr","time":1554.687730945,"data":"× Failed to build installable wheels for some pyproject.toml based projects\n"}
+,{"stream_name":"stderr","time":1554.687736394,"data":"╰─\u003e common\n"}
+,{"stream_name":"stdout","time":1554.773835125,"data":"[step] mycuda 编译（best-effort） -\u003e rc=1  43s\n"}
+,{"stream_name":"stdout","time":1554.773874548,"data":"\n"}
+,{"stream_name":"stdout","time":1554.773880807,"data":"======================================================================\n"}
+,{"stream_name":"stdout","time":1554.77388684,"data":"[step] 预检 model-free 依赖\n"}
+,{"stream_name":"stdout","time":1554.773892414,"data":"+ /usr/bin/python3 -c import sys;sys.path.insert(0,'/kaggle/temp/FoundationPose');import kaolin;from bundlesdf.mycuda import common;print('MODEL_FREE_DEPS_OK')\n"}
+,{"stream_name":"stdout","time":1569.852406404,"data":"Warp 1.19.0 initialized:\n"}
+,{"stream_name":"stdout","time":1569.852447704,"data":"   CUDA Toolkit 13.4, Driver 13.0\n"}
+,{"stream_name":"stdout","time":1569.852453561,"data":"   Devices:\n"}
+,{"stream_name":"stdout","time":1569.852458344,"data":"     \"cpu\"      : \"x86_64\"\n"}
+,{"stream_name":"stdout","time":1569.852463202,"data":"     \"cuda:0\"   : \"Tesla T4\" (15 GiB, sm_75, mempool enabled)\n"}
+,{"stream_name":"stdout","time":1569.852468158,"data":"     \"cuda:1\"   : \"Tesla T4\" (15 GiB, sm_75, mempool enabled)\n"}
+,{"stream_name":"stdout","time":1569.852472725,"data":"   CUDA peer access:\n"}
+,{"stream_name":"stdout","time":1569.852477226,"data":"     Supported fully (all-directional)\n"}
+,{"stream_name":"stdout","time":1569.852481774,"data":"   Kernel cache:\n"}
+,{"stream_name":"stdout","time":1569.852486314,"data":"     /root/.cache/warp/1.19.0\n"}
+,{"stream_name":"stderr","time":1570.984409005,"data":"Traceback (most recent call last):\n"}
+,{"stream_name":"stderr","time":1570.984448414,"data":"  File \"\u003cstring\u003e\", line 1, in \u003cmodule\u003e\n"}
+,{"stream_name":"stderr","time":1570.984455355,"data":"    import sys;sys.path.insert(0,'/kaggle/temp/FoundationPose');import kaolin;from bundlesdf.mycuda import common;print('MODEL_FREE_DEPS_OK')\n"}
+,{"stream_name":"stderr","time":1570.984460734,"data":"                                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":1570.98446563,"data":"ImportError: cannot import name 'common' from 'bundlesdf.mycuda' (/kaggle/temp/FoundationPose/bundlesdf/mycuda/__init__.py)\n"}
+,{"stream_name":"stdout","time":1572.638550719,"data":"[step] 预检 model-free 依赖 -\u003e rc=1  18s\n"}
+,{"stream_name":"stdout","time":1572.638597852,"data":"[mesh] 建模路径 = refviews（参考视图反投影融合，kaolin/mycuda 不可用）\n"}
+,{"stream_name":"stdout","time":1572.638602987,"data":"\n"}
+,{"stream_name":"stdout","time":1572.638606608,"data":"======================================================================\n"}
+,{"stream_name":"stdout","time":1572.638610245,"data":"[step] gdown 权重\n"}
+,{"stream_name":"stdout","time":1572.638613766,"data":"+ /usr/bin/python3 -m gdown --folder https://drive.google.com/drive/folders/1DFezOAD0oD1BblsXVxqDsl8fj0qzB82i -O /kaggle/temp/FoundationPose/weights\n"}
+,{"stream_name":"stderr","time":1573.424197963,"data":"Retrieving folder contents\n"}
+,{"stream_name":"stdout","time":1574.511711991,"data":"Retrieving folder 1BEQLZH69UO5EOfah-K9bfI3JyP9Hf7wC 2023-10-28-18-33-37\n"}
+,{"stream_name":"stdout","time":1575.218630531,"data":"Processing file 1477-st1s1TxXN6oqfM5ZnsQwd8BCzVg1 config.yml\n"}
+,{"stream_name":"stdout","time":1575.218681365,"data":"Processing file 1E9FPB5WFIBMLrOJqZLpoVOK4Mjzrrxhv model_best.pth\n"}
+,{"stream_name":"stdout","time":1575.218690574,"data":"Retrieving folder 12Te_3TELLes5cim1d7F7EBTwUSe7iRBj 2024-01-11-20-02-45\n"}
+,{"stream_name":"stderr","time":1575.951688223,"data":"Retrieving folder contents completed\n"}
+,{"stream_name":"stderr","time":1575.951724178,"data":"Building directory structure\n"}
+,{"stream_name":"stderr","time":1575.951731377,"data":"Building directory structure completed\n"}
+,{"stream_name":"stdout","time":1575.951701267,"data":"Processing file 1kQkQG-q_VvLRozv30hyeLB7P_jiEEqiE config.yml\n"}
+,{"stream_name":"stdout","time":1575.951742402,"data":"Processing file 1Zdjnkn4EHOI5_k08apofwRgTjWpai4E4 model_best.pth\n"}
+,{"stream_name":"stderr","time":1577.641737916,"data":"Downloading...\n"}
+,{"stream_name":"stderr","time":1577.641764931,"data":"From: https://drive.google.com/uc?id=1477-st1s1TxXN6oqfM5ZnsQwd8BCzVg1\n"}
+,{"stream_name":"stderr","time":1577.641769597,"data":"To: /kaggle/temp/FoundationPose/weights/2023-10-28-18-33-37/config.yml\n"}
+,{"stream_name":"stderr","time":1577.650185546,"data":"\r  0%|          | 0.00/708 [00:00\u003c?, ?B/s]\r100%|██████████| 708/708 [00:00\u003c00:00, 2.46MB/s]\n"}
+,{"stream_name":"stderr","time":1579.496246872,"data":"Downloading...\n"}
+,{"stream_name":"stderr","time":1579.496287937,"data":"From (original): https://drive.google.com/uc?id=1E9FPB5WFIBMLrOJqZLpoVOK4Mjzrrxhv\n"}
+,{"stream_name":"stderr","time":1579.496291867,"data":"From (redirected): https://drive.google.com/uc?id=1E9FPB5WFIBMLrOJqZLpoVOK4Mjzrrxhv\u0026confirm=t\u0026uuid=c869457d-f2bc-476f-b720-968de6d6059e\n"}
+,{"stream_name":"stderr","time":1579.496294939,"data":"To: /kaggle/temp/FoundationPose/weights/2023-10-28-18-33-37/model_best.pth\n"}
+,{"stream_name":"stderr","time":1580.065138309,"data":"\r  0%|          | 0.00/68.2M [00:00\u003c?, ?B/s]\r 22%|██▏       | 15.2M/68.2M [00:00\u003c00:00, 149MB/s]\r 45%|████▍     | 30.4M/68.2M [00:00\u003c00:00, 70.5MB/s]\r 78%|███████▊  | 53.0M/68.2M [00:00\u003c00:00, 113MB/s] \r100%|██████████| 68.2M/68.2M [00:00\u003c00:00, 120MB/s]\n"}
+,{"stream_name":"stderr","time":1581.691122313,"data":"Downloading...\n"}
+,{"stream_name":"stderr","time":1581.691144839,"data":"From: https://drive.google.com/uc?id=1kQkQG-q_VvLRozv30hyeLB7P_jiEEqiE\n"}
+,{"stream_name":"stderr","time":1581.691149181,"data":"To: /kaggle/temp/FoundationPose/weights/2024-01-11-20-02-45/config.yml\n"}
+,{"stream_name":"stderr","time":1581.691732425,"data":"\r  0%|          | 0.00/778 [00:00\u003c?, ?B/s]\r100%|██████████| 778/778 [00:00\u003c00:00, 3.28MB/s]\n"}
+,{"stream_name":"stderr","time":1583.536344931,"data":"Downloading...\n"}
+,{"stream_name":"stderr","time":1583.536400619,"data":"From (original): https://drive.google.com/uc?id=1Zdjnkn4EHOI5_k08apofwRgTjWpai4E4\n"}
+,{"stream_name":"stderr","time":1583.536405548,"data":"From (redirected): https://drive.google.com/uc?id=1Zdjnkn4EHOI5_k08apofwRgTjWpai4E4\u0026confirm=t\u0026uuid=e898c500-8ce1-4833-a981-8802cdee1817\n"}
+,{"stream_name":"stderr","time":1583.536408566,"data":"To: /kaggle/temp/FoundationPose/weights/2024-01-11-20-02-45/model_best.pth\n"}
+,{"stream_name":"stderr","time":1584.527181279,"data":"\r  0%|          | 0.00/190M [00:00\u003c?, ?B/s]\r  9%|▉         | 16.8M/190M [00:00\u003c00:01, 166MB/s]\r 21%|██        | 39.8M/190M [00:00\u003c00:00, 203MB/s]\r 32%|███▏      | 60.3M/190M [00:00\u003c00:00, 166MB/s]\r 44%|████▎     | 82.8M/190M [00:00\u003c00:00, 186MB/s]\r 55%|█████▌    | 105M/190M [00:00\u003c00:00, 198MB/s] \r 66%|██████▌   | 126M/190M [00:00\u003c00:00, 199MB/s]\r 78%|███████▊  | 148M/190M [00:00\u003c00:00, 207MB/s]\r 89%|████████▉ | 170M/190M [00:00\u003c00:00, 186MB/s]\r100%|██████████| 190M/190M [00:00\u003c00:00, 192MB/s]\n"}
+,{"stream_name":"stderr","time":1584.530095886,"data":"Download completed\n"}
+,{"stream_name":"stdout","time":1584.632383614,"data":"[step] gdown 权重 -\u003e rc=0  12s\n"}
+,{"stream_name":"stdout","time":1584.632411443,"data":"\n"}
+,{"stream_name":"stdout","time":1584.632415551,"data":"======================================================================\n"}
+,{"stream_name":"stdout","time":1584.632419159,"data":"[step] 冒烟：建模 + 3 帧\n"}
+,{"stream_name":"stdout","time":1584.632422859,"data":"+ /usr/bin/python3 /kaggle/input/datasets/yeleewe/b2-foundationpose-data/run_b2_foundationpose.py --data /kaggle/input/datasets/yeleewe/b2-foundationpose-data/b2_data/b2_data --out /kaggle/working --work /kaggle/working/b2_work --repo /kaggle/temp/FoundationPose --mesh-mode refviews --seqs seq_00 --limit 3\n"}
+,{"stream_name":"stderr","time":1584.941928165,"data":"usage: run_b2_foundationpose.py [-h] --data DATA --out OUT [--repo REPO]\n"}
+,{"stream_name":"stderr","time":1584.9419581,"data":"                                [--seqs SEQS] [--limit LIMIT] [--skip-nerf]\n"}
+,{"stream_name":"stderr","time":1584.941962526,"data":"                                [--track]\n"}
+,{"stream_name":"stderr","time":1584.942165098,"data":"run_b2_foundationpose.py: error: unrecognized arguments: --work /kaggle/working/b2_work --mesh-mode refviews\n"}
+,{"stream_name":"stdout","time":1584.998090622,"data":"[step] 冒烟：建模 + 3 帧 -\u003e rc=2  0s\n"}
+,{"stream_name":"stdout","time":1584.998138864,"data":"\n"}
+,{"stream_name":"stdout","time":1584.998143437,"data":"[kernel] 中止：冒烟失败，不跑全量（省 GPU 额度）。看上面 traceback\n"}
+,{"stream_name":"stderr","time":1584.998287165,"data":"冒烟失败，不跑全量（省 GPU 额度）。看上面 traceback\n"}
+,{"stream_name":"stderr","time":1586.932113129,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":1586.932145724,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":1587.198732744,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":1587.198755593,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":1588.058983076,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":1588.624682432,"data":"[NbConvertApp] Writing 315734 bytes to __results__.html\n"}
+]

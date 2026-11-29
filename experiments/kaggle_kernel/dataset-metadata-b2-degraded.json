@@ -1,0 +1,6 @@
+{
+  "title": "B2 FoundationPose degraded data",
+  "id": "yeleewe/b2-foundationpose-degraded-data",
+  "licenses": [{"name": "CC BY-NC 4.0"}],
+  "description": "Degraded test sets (occlude_0.4, blur_5, f_error_-0.2, f_error_0.2) for PlanLiYe B2 FoundationPose and M refinement evaluation."
+}

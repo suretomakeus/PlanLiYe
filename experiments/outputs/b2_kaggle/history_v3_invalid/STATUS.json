@@ -1,0 +1,79 @@
+{
+  "kernel": "yeleewe/b2-foundationpose-ref-view-mode-on-v5-instrument",
+  "status": "COMPLETE",
+  "finished_at": "2026-11-19T20:57:23",
+  "elapsed_min": 79.8,
+  "category": "success",
+  "needs_action": "evaluate",
+  "auto_retries": 0,
+  "outputs": {
+    "files": [
+      "STATUS.json",
+      "_live",
+      "_verify",
+      "b2-foundationpose-ref-view-mode-on-v5-instrument.log",
+      "b2-foundationpose-ref-view-mode-on-v5-instrument.prev-1119-193023.log",
+      "b2-foundationpose-ref-view-mode-on-v5-instrument.prev-1119-205723.log",
+      "b2_frames.csv",
+      "b2_frames.csv.kaggle-partial",
+      "b2_run.json",
+      "b2_work",
+      "diagnosis.md",
+      "history_v2",
+      "ob_in_cam",
+      "watch.log"
+    ],
+    "frames": {
+      "rows": 600,
+      "columns": [
+        "seq",
+        "frame",
+        "status",
+        "ms"
+      ]
+    },
+    "run_json": {
+      "method": "FoundationPose ref-view-derived mesh, per-frame register",
+      "mesh_mode": "refviews",
+      "mesh_file": "/kaggle/working/b2_work/ref_views/ob_0000001/model/model.obj",
+      "n_frames": 600,
+      "n_ok": 600,
+      "peak_vram_GiB": 2.53,
+      "est_refine_iter": 5
+    }
+  },
+  "steps": [
+    "[step] 验证 torch+cuda",
+    "[step] 验证 torch+cuda -> rc=0  12s",
+    "[step] pip install pytorch3d",
+    "[step] pip install pytorch3d -> rc=0  836s",
+    "[step] pip install nvdiffrast",
+    "[step] pip install nvdiffrast -> rc=0  133s",
+    "[step] pip install pybind11",
+    "[step] pip install pybind11 -> rc=0  2s",
+    "[step] cmake+make mycpp",
+    "[step] cmake+make mycpp -> rc=0  14s",
+    "[step] 验证 mycpp 可导入",
+    "[step] 验证 mycpp 可导入 -> rc=0  0s",
+    "[step] kaolin 源码安装（best-effort）",
+    "[step] kaolin 源码安装（best-effort） -> rc=0  439s",
+    "[step] mycuda 编译（best-effort）",
+    "[step] mycuda 编译（best-effort） -> rc=1  40s",
+    "[step] 预检 model-free 依赖",
+    "[step] 预检 model-free 依赖 -> rc=1  17s",
+    "[step] gdown 权重",
+    "[step] gdown 权重 -> rc=0  11s",
+    "[step] 冒烟：建模 + 3 帧",
+    "[step] 冒烟：建模 + 3 帧 -> rc=0  43s",
+    "[step] 全量 600 帧",
+    "[step] 全量 600 帧 -> rc=0  2734s",
+    "[kernel] 产物："
+  ],
+  "error_lines": [
+    "Traceback (most recent call last):",
+    "ImportError: cannot import name 'common' from 'bundlesdf.mycuda' (/kaggle/temp/FoundationPose/bundlesdf/mycuda/__init__.py)"
+  ],
+  "log_file": "b2-foundationpose-ref-view-mode-on-v5-instrument.log",
+  "diagnosis_file": "diagnosis.md",
+  "ai_next_step": "自动写 report_b2.py：ob_in_cam 换算回世界系（direct_ydown 约定）→ 误差评估 → 更新 STATUS.md → 汇报 B2 第一行数字"
+}

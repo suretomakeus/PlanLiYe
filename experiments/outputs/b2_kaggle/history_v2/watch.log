@@ -1,0 +1,36 @@
+[2026-11-19 19:10:05] WATCH_START kernel=yeleewe/b2-foundationpose-ref-view-mode-on-v5-instrument max_hours=6.0 interval=60s max_retries=2 out=\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\outputs\b2_kaggle
+[2026-11-19 19:10:08] 状态 RUNNING｜已运行 0.1 分钟｜累计自动重推 0 次
+[2026-11-19 19:15:56] 状态 RUNNING｜已运行 5.8 分钟｜累计自动重推 0 次
+[2026-11-19 19:21:15] 状态 RUNNING｜已运行 11.2 分钟｜累计自动重推 0 次
+[2026-11-19 19:27:12] 状态 RUNNING｜已运行 17.1 分钟｜累计自动重推 0 次
+[2026-11-19 19:30:23] ⛳ 到达终态 ERROR，开始自动收尾
+[2026-11-19 19:30:23] 旧日志已备份 → b2-foundationpose-ref-view-mode-on-v5-instrument.prev-1119-193023.log
+[2026-11-19 19:30:26] 完整日志已保存 → b2-foundationpose-ref-view-mode-on-v5-instrument.log（44445 字符）
+[2026-11-19 19:30:48] 产物下载：Kernel log downloaded to \\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\outputs\b2_kaggle\b2-foundationpose-ref-view-mode-on-v5-instrument.log
+[2026-11-19 19:30:48] 自动诊断：category=code_error needs_action=fix_code
+[2026-11-19 19:30:48] —— 诊断摘要 ——
+[2026-11-19 19:30:48]   | [step] mycuda 编译（best-effort） -> rc=1  43s
+[2026-11-19 19:30:48]   | [step] 预检 model-free 依赖
+[2026-11-19 19:30:48]   | [step] 预检 model-free 依赖 -> rc=1  18s
+[2026-11-19 19:30:48]   | [step] gdown 权重
+[2026-11-19 19:30:48]   | [step] gdown 权重 -> rc=0  12s
+[2026-11-19 19:30:48]   | [step] 冒烟：建模 + 3 帧
+[2026-11-19 19:30:48]   | [step] 冒烟：建模 + 3 帧 -> rc=2  0s
+[2026-11-19 19:30:48]   | [kernel] 中止：冒烟失败，不跑全量（省 GPU 额度）。看上面 traceback
+[2026-11-19 19:30:48]   | Traceback (most recent call last):
+[2026-11-19 19:30:48]   | ImportError: cannot import name 'common' from 'bundlesdf.mycuda' (/kaggle/temp/FoundationPose/bundlesdf/mycuda/__init__.py)
+[2026-11-19 19:30:48]   | [kernel] 中止：冒烟失败，不跑全量（省 GPU 额度）。看上面 traceback
+[2026-11-19 19:30:48]   | 冒烟失败，不跑全量（省 GPU 额度）。看上面 traceback
+[2026-11-19 19:30:48]   | [--track]
+[2026-11-19 19:30:48]   | run_b2_foundationpose.py: error: unrecognized arguments: --work /kaggle/working/b2_work --mesh-mode refviews
+[2026-11-19 19:30:48]   | [step] 冒烟：建模 + 3 帧 -> rc=2  0s
+[2026-11-19 19:30:48]   | [kernel] 中止：冒烟失败，不跑全量（省 GPU 额度）。看上面 traceback
+[2026-11-19 19:30:48]   | 冒烟失败，不跑全量（省 GPU 额度）。看上面 traceback
+[2026-11-19 19:30:48]   | /usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\|'
+[2026-11-19 19:30:48]   | cells[i][c] = re.sub('\\\\\|', '|', cell)
+[2026-11-19 19:30:48]   | /usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\_'
+[2026-11-19 19:30:48]   | text = re.sub(r'_', '\_', text) # Escape underscores in display text
+[2026-11-19 19:30:48]   | [NbConvertApp] Converting notebook __script__.ipynb to html
+[2026-11-19 19:30:48]   | [NbConvertApp] Writing 315734 bytes to __results__.html
+[2026-11-19 19:30:48]   | ]
+[2026-11-19 19:30:48] WATCH_RESULT status=ERROR category=code_error needs_action=fix_code outputs=4 个文件

@@ -1,7 +1,15 @@
 __pycache__/
 *.pyc
+
+# 大体积、可用脚本重建的中间数据：不进 GitHub（重建入口见 HANDOFF.md 第 7 节）
+# b2_data 约 187 MB（prepare_b2_data.py）；b2_degraded_data 约 752 MB（prepare_b2_degraded_data.py）
+experiments/outputs/b2_data/
+experiments/outputs/b2_degraded_data/
 experiments/outputs/wapr_scenes*/
-experiments/kaggle_upload/
-experiments/kaggle_kernel_push/
 experiments/outputs/w3_kaggle/
 experiments/scratch/
+experiments/kaggle_upload/*.tar.gz
+*.kaggle-partial*
+
+# 说明：experiments/kaggle_upload/ 与 kaggle_kernel_push/ 里的小脚本、metadata
+# 必须进版本库（配置锁要求三处 runner 同 md5），只有 tar.gz 打包数据被忽略。

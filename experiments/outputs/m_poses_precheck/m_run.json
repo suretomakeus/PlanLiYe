@@ -1,0 +1,17 @@
+{
+  "method": "M = B2 + stereo/geometric/temporal refinement",
+  "mesh_mode": "refviews (B2 init) + B1 stereo point cloud",
+  "n_frames": 100,
+  "n_ok": 100,
+  "constraint_scales": {
+    "t_center": 0.005,
+    "axis": 0.02,
+    "proj": 5.0,
+    "z_disp": 0.005,
+    "trust_t": 0.02,
+    "trust_w": 0.15,
+    "time_t": 0.008,
+    "time_a": 0.05
+  },
+  "note": "优化不读测试真值；尖端 180° 歧义由点云端点宽度 + 时域一致性消解"
+}

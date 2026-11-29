@@ -1,0 +1,9 @@
+{
+  "kernel": "yeleewe/b2-foundationpose-ref-view-mode-on-v5-instrument",
+  "status": "COMPLETE",
+  "started_at": "2026-11-19T22:37:23",
+  "finished_at": "2026-11-19T23:07:56",
+  "evaluated_at": "2026-11-19T23:58:00",
+  "needs_action": "none",
+  "note": "内核 23:07 COMPLETE，600/600 帧成功；CLI 串行下载卡住只拿到 13 帧，已由 download_b2_poses.py 并发补齐 600 帧并完成评估出表"
+}

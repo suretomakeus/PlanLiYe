@@ -1,0 +1,6 @@
+{
+  "title": "B2 FoundationPose data",
+  "id": "yeleewe/b2-foundationpose-data",
+  "licenses": [{"name": "CC BY-NC 4.0"}],
+  "description": "FoundationPose model-free (ref-view) inputs for PlanLiYe B2. ref_views/ob_0000001: 8 masked views with 16-bit mm depth, cam_in_ob poses, K.txt (official bundlesdf format). test_scenes: 6 seqs x 100 frames, 320x240 RGB left frames, B1-derived along-axis depth (not ground truth), masks, camera intrinsics, world extrinsics and GT poses for offline evaluation."
+}

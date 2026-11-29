@@ -1,0 +1,78 @@
+{
+  "_": "B2 配置锁 / 复用契约。纯记录，不被任何运行脚本加载；改动它不会影响正在运行的 v5 内核。",
+  "locked_at": "2026-11-19T22:52:00+08:00",
+  "locked_from": "v5 推送前 10/10 预检通过后的实际配置",
+
+  "no_change_rule": {
+    "while_v5_running": "禁止修改 run_b2.py / run_b2_foundationpose.py / kernel-metadata-b2.json，禁止 kaggle kernels push",
+    "reason": "重推 = 全新环境重编译约 25 min + 600 帧重推理；且 watch_b2.py 的 auto_push 会自动同步这三个文件，本地改动可能被自动推上去"
+  },
+
+  "kaggle": {
+    "kernel": "yeleewe/b2-foundationpose-ref-view-mode-on-v5-instrument",
+    "dataset": "yeleewe/b2-foundationpose-data",
+    "kernel_type": "script",
+    "code_file": "run_b2.py",
+    "language": "python",
+    "is_private": true,
+    "enable_gpu": true,
+    "machine_shape": "NvidiaTeslaT4",
+    "enable_internet": true,
+    "dataset_sources": ["yeleewe/b2-foundationpose-data"],
+    "push_command": "kaggle kernels push -p experiments/kaggle_kernel_push --accelerator NvidiaTeslaT4"
+  },
+
+  "fingerprints": {
+    "run_b2_foundationpose.py_md5": "322c06dd248a6ea92a344816fa7659ce",
+    "run_b2.py_md5": "6cd08402beffe2848c4114a6c490f500",
+    "synced_locations": [
+      "experiments/reconstruct/run_b2_foundationpose.py",
+      "experiments/kaggle_upload/run_b2_foundationpose.py",
+      "experiments/kaggle_kernel_push/run_b2_foundationpose.py"
+    ],
+    "required_markers": ["--work", "--mesh-mode", "zmed", "0.05 < ext < 0.25"],
+    "rule": "三份 runner 必须同 md5；改任一 runner 必须同步三处 + 数据集建新版本，否则重演 v2"
+  },
+
+  "preflight": {
+    "script": "experiments/kaggle_kernel/check_b2_preflight.py",
+    "result": "10/10 通过",
+    "pca_L_m": 0.1281,
+    "pca_r_m": 0.0035,
+    "ref_views": 8,
+    "test_frames": 600,
+    "gate": "任一 FAIL 返回 1，禁止推送；已接入 run_all_b2.sh 第 4/6 步"
+  },
+
+  "pipeline": {
+    "data": "python experiments/reconstruct/prepare_b2_data.py",
+    "push_all": "bash experiments/kaggle_kernel/run_all_b2.sh",
+    "download": "python experiments/kaggle_kernel/download_b2_poses.py --out experiments/outputs/b2_kaggle/_poses_dl --workers 16 --replace",
+    "watch": "python experiments/kaggle_kernel/watch_b2.py --max-hours 6 --interval 60（终态下载已改为调用上面的并发下载器，不再走 kaggle kernels output 串行）",
+    "current_chain": "v5 已完成：23:07 COMPLETE，600 帧位姿并发补齐，finalize_b2.py 已出表；监控链 ZWkUfu 已停止",
+    "finalize": "python experiments/reconstruct/finalize_b2.py",
+    "m_refine": "python experiments/reconstruct/run_m_refine.py（全 600 帧本地 CPU 65.7 s；读 b2_kaggle_v5_locked 位姿，不读测试真值）",
+    "m_report": "python experiments/reconstruct/report_m.py（同口径评估 + 覆写 three_way_table.md 第三行）",
+    "degraded_three_way": "python experiments/reconstruct/run_degraded_three_way.py（17 档 x 600 帧本地 CPU 346 s；--report-only 可从 json 重出表与图，不重跑实验）",
+    "degraded_outputs": "experiments/outputs/degraded/ (degraded_three_way.md / degraded_curves.png / degraded_metrics.json / degraded_per_frame.csv)",
+    "raw_outputs": "experiments/outputs/b2_kaggle/ (ob_in_cam/*.txt + b2_frames.csv)",
+    "m_outputs": "experiments/outputs/m_poses/ (600 帧精化位姿) + experiments/outputs/m_report/ (m_metrics.json / m_per_frame.csv / m_trajectory.json / report_m.md)",
+    "reports": "experiments/outputs/b2_report/ (b2_metrics.json / b2_per_frame.csv / b2_trajectory.json / report_b2.md / three_way_table.md)"
+  },
+
+  "reuse_contract": {
+    "after_v5": "✅ 已执行：experiments/outputs/b2_kaggle_v5_locked/ 已存 600 帧位姿，防止下次 kaggle kernels output -o 覆盖；后续一律读这里",
+    "all_followup_local": "M 精化 / 退化曲线 / 三配置同表 / 打分 全部本地 CPU 读归档位姿，分钟级；不再上 GPU、不再下载依赖、不再编译",
+    "if_gpu_needed_again": [
+      "下一轮内核编译成功后，把 pytorch3d / nvdiffrast / kaolin / mycpp / mycuda 的 .so 与 wheel、FoundationPose 权重打包到 /kaggle/working，随内核输出下载后上传成缓存数据集",
+      "再下一轮在 kernel-metadata 的 dataset_sources 加该缓存，run_b2.py 启动时解包到 site-packages 并跳过 apt/pip/cmake/gdown，省约 25 min 编译",
+      "本轮内核没有打包步骤且会话环境已销毁，缓存只能从下一轮开始生效；本轮不要为了加缓存而重推"
+    ]
+  },
+
+  "declared_caveats": [
+    "测试帧深度为 B1 从图像反推的沿轴深度，非真值、非深度相机；report_b2.py 与 finalize_b2.py 报告已如实声明",
+    "网格为 8 张参考视图反投影融合，是官方 BundleSDF NeRF 的工程替代",
+    "pose 主口径 direct_ydown 沿用 W3，尚未在 FoundationPose 上独立验证；报告有系统性偏差闸门兜底"
+  ]
+}

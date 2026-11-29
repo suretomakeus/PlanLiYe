@@ -1,0 +1,15 @@
+{
+  "id": "yeleewe/b2-foundationpose-degraded-on-v5",
+  "title": "B2 FoundationPose degraded on v5",
+  "code_file": "run_b2_degraded.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "machine_shape": "NvidiaTeslaT4",
+  "enable_internet": true,
+  "dataset_sources": ["yeleewe/b2-foundationpose-degraded-data"],
+  "competition_sources": [],
+  "kernel_sources": [],
+  "model_sources": []
+}

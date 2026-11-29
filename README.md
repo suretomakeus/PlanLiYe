@@ -2,8 +2,12 @@
 
 > 一句话：**从一段双目视频里，在器械可能被遮挡、相机标定不准的情况下，算出手术器械的三维位置和朝向，并进一步得到可量化的操作轨迹。**
 >
-> 任务要求以 `PlanLiYe.docx` 和 `AIR5050_Project_Proposal_226040474_LiYe.docx` 为准；
-> 当前进度以 `notes/STATUS.md` 为准；要求与现状的对照见 `notes/requirements_alignment.md`。
+> **⛔ 一切按 `PlanLiYe.docx` 来**：它是唯一的要求准绳，做什么 / 达标线 / 下一步都按它判定；
+> 本文件和其他整理文档只是现状说明，**不得另立标准**。任务书逐字全文见 `HANDOFF.md` 1.1 节。
+> 正式提案 `AIR5050_Project_Proposal_226040474_LiYe.docx` 补三配置与验收线；
+> 要求与现状的对照见 `notes/requirements_alignment.md`。
+> 当前进度看 `HANDOFF.md`（入口）与 `notes/STATUS.md`（过程记录）；交接不另生成文件。
+> 注：下面的第 1 节进度表是 11-19 的过期快照，别当现状读。
 
 ---
 
@@ -42,7 +46,6 @@
 | `AGENTS.md` | 协作规则（Python 一律在 WSL 跑、移植代码靠复制、改文件前说计划） |
 | `PlanLiYe.docx` | 中文任务说明：研究背景、目标、5 项研究内容 |
 | `AIR5050_Project_Proposal_226040474_LiYe.docx` | 正式提案：输入、三配置、指标、14 周排期 |
-| `experiment.text` | 随手笔记，不改动 |
 | `README.md` | 本文件 |
 
 ### `notes/` —— 文档
@@ -54,7 +57,7 @@
 | `concepts.md` | 术语的人话解释：CAD 网格、渲染/解析、分析-合成、WAPR、深度来源、可观测性 |
 | `setup.md` | 环境搭建 + 逐日实现日志（历史记录） |
 | `requirements_4.2.md` | 误差预算推导（保留原样） |
-| `archive/` | 已完成的一次性操作手册 |
+| `archive/` | 一次性操作手册、历史随手笔记（experiment.text）、session 对话导出 |
 
 ### `docs/`
 
@@ -104,6 +107,10 @@
 | `trajectory_reconstruct.py` | 轨迹恢复 |
 | `check_v4.sh` | **回归测试**：每次改代码后跑，v4 必须仍是 0.8 cm / 1.0° |
 | `prepare_wapr_data.py` | WAPR 数据格式转换（沿轴深度 / 常量深度） |
+| `prepare_b2_data.py` | **B2 数据打包**：参考视图转 FoundationPose 官方格式 + 600 帧测试场景（含 `--check` 自检） |
+| `run_b2_foundationpose.py` | **B2 主实验**：8 参考视图重建网格 + 逐帧 register 推理（Kaggle 上跑；含网格尺寸自检，异常直接拒绝跑 600 帧） |
+| `report_b2.py` | **B2 评估**：逐帧误差 + 尖端轨迹 / 伸长方向向量 + 四种坐标约定交叉验证 + 系统性偏差闸门 |
+| `finalize_b2.py` | **B2 一键收尾**：产物完整性 → 评估 → 三配置同表 `three_way_table.md` |
 | `run_wapr_kaggle.py` | WAPR 推理（4 种位姿约定自动择优、逐帧容错），**唯一权威副本** |
 | `report_w3.py` | B1 / WAPR 对照表 |
 | `verify_wapr_depth.py` | 核对 WAPR 深度质量 |
@@ -114,7 +121,7 @@
 | 目录 | 作用 |
 |---|---|
 | `experiments/legacy/` | 早期验证脚本存档 |
-| `experiments/kaggle_kernel/` | Kaggle 内核正式文件（`run_w3.py` 入口、`run_all.sh` 一键流程、两个 metadata） |
+| `experiments/kaggle_kernel/` | Kaggle 内核正式文件（W3：`run_w3.py` / `run_all.sh`；B2：`run_b2.py` / `run_all_b2.sh` / `watch_b2.py` 自愈监控 / **`check_b2_preflight.py` 推送前强制预检** + 各自 metadata） |
 | `experiments/outputs/` | 结果产物（CSV / JSON / 图） |
 | `experiments/scratch/` | 临时 / 可重生成 / 过期副本，**不入库** |
 
@@ -141,7 +148,7 @@ python collect_depth_v5.py --all # 补真值深度
 ## 5. 执行顺序
 
 1. **数据**：补完 `v5_depth`（seq_01–05）+ `v5_ref_views` + `v5_annotations`。
-2. **B2**：Kaggle T4 上装 FoundationPose（官方权重、免训练），直接跑**参考图模式** 600 帧；装不上退 Any6D，再退 Gen6D。**不预先跑 CAD 模式**。
+2. **B2**：Kaggle T4 上装 FoundationPose（官方权重、免训练），直接跑**参考图模式** 600 帧；装不上退 Any6D，再退 Gen6D。**不预先跑 CAD 模式**。一键脚本：`bash experiments/kaggle_kernel/run_all_b2.sh`（**推送内核前会强制跑 `check_b2_preflight.py` 本地预检，不通过就不推**；终态由 `watch_b2.py` 自动拉日志/产物、诊断、必要时自动重推，结果落在 `experiments/outputs/b2_kaggle/`）。
 3. **M**：拿 B2 输出当初值，加双目几何约束（重投影 / 极线 / 视差 / 时域）精化。
 4. **鲁棒性**：遮挡 40%、f ±20% 两条曲线，B1 / B2 / M 同图比较。
 5. **真实数据 → 打分 → Sim2Real**（提案后两阶段）。

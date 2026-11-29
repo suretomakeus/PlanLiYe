@@ -1,0 +1,239 @@
+=== DEGRADED RUN Fri Nov 20 10:23:38     2026 ===
+载入序列的图/深度/位姿/真值 …
+  6 条序列 x 100 帧
+[1/17] clean:0            B1    0.18cm / 99.83%  |  M     0.26cm / 100.00%  |  M-    0.25cm  (16s)
+[2/17] occlude:0.2        B1    1.30cm / 98.67%  |  M     0.94cm / 99.83%  |  M-         —  (12s)
+[3/17] occlude:0.4        B1    2.44cm / 0.00%  |  M     1.98cm / 56.50%  |  M-    2.06cm  (15s)
+[4/17] occlude:0.6        B1    3.52cm / 0.00%  |  M     2.96cm / 0.00%  |  M-         —  (13s)
+[5/17] noise:5            B1    0.21cm / 100.00%  |  M     0.24cm / 100.00%  |  M-         —  (33s)
+[6/17] noise:10           B1    0.37cm / 70.17%  |  M     0.26cm / 100.00%  |  M-         —  (29s)
+[7/17] noise:20           B1         — / —  |  M     0.53cm / 97.83%  |  M-         —  (50s)
+[8/17] blur:3             B1    0.37cm / 97.17%  |  M     0.24cm / 100.00%  |  M-         —  (35s)
+[9/17] blur:5             B1    0.55cm / 79.67%  |  M     0.31cm / 100.00%  |  M-         —  (32s)
+[10/17] downsample:2       B1    0.37cm / 95.83%  |  M     0.24cm / 100.00%  |  M-         —  (23s)
+[11/17] downsample:4       B1    0.47cm / 69.83%  |  M     0.27cm / 100.00%  |  M-         —  (28s)
+[12/17] f_error:-0.2       B1    8.84cm / 0.00%  |  M     2.78cm / 0.00%  |  M-    3.17cm  (23s)
+[13/17] f_error:-0.1       B1    4.44cm / 0.00%  |  M     2.10cm / 20.83%  |  M-         —  (7s)
+[14/17] f_error:0.1        B1    4.35cm / 0.00%  |  M     2.27cm / 2.50%  |  M-         —  (5s)
+[15/17] f_error:0.2        B1    8.72cm / 0.00%  |  M     3.65cm / 0.00%  |  M-    3.24cm  (13s)
+[16/17] cp_error:-10       B1    2.87cm / 0.00%  |  M     2.98cm / 0.00%  |  M-         —  (5s)
+[17/17] cp_error:10        B1    3.11cm / 0.00%  |  M     2.81cm / 0.00%  |  M-         —  (6s)
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:420: UserWarning: Glyph 20301 (\N{CJK UNIFIED IDEOGRAPH-4F4D}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:420: UserWarning: Glyph 32622 (\N{CJK UNIFIED IDEOGRAPH-7F6E}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:420: UserWarning: Glyph 35823 (\N{CJK UNIFIED IDEOGRAPH-8BEF}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:420: UserWarning: Glyph 24046 (\N{CJK UNIFIED IDEOGRAPH-5DEE}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:420: UserWarning: Glyph 20013 (\N{CJK UNIFIED IDEOGRAPH-4E2D}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:420: UserWarning: Glyph 22351 (\N{CJK UNIFIED IDEOGRAPH-574F}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:420: UserWarning: Glyph 26465 (\N{CJK UNIFIED IDEOGRAPH-6761}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:420: UserWarning: Glyph 20214 (\N{CJK UNIFIED IDEOGRAPH-4EF6}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:420: UserWarning: Glyph 19979 (\N{CJK UNIFIED IDEOGRAPH-4E0B}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:420: UserWarning: Glyph 19977 (\N{CJK UNIFIED IDEOGRAPH-4E09}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:420: UserWarning: Glyph 37197 (\N{CJK UNIFIED IDEOGRAPH-914D}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:420: UserWarning: Glyph 65306 (\N{FULLWIDTH COLON}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:420: UserWarning: Glyph 65288 (\N{FULLWIDTH LEFT PARENTHESIS}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:420: UserWarning: Glyph 34394 (\N{CJK UNIFIED IDEOGRAPH-865A}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:420: UserWarning: Glyph 32447 (\N{CJK UNIFIED IDEOGRAPH-7EBF}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:420: UserWarning: Glyph 20026 (\N{CJK UNIFIED IDEOGRAPH-4E3A}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:420: UserWarning: Glyph 25552 (\N{CJK UNIFIED IDEOGRAPH-63D0}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:420: UserWarning: Glyph 26696 (\N{CJK UNIFIED IDEOGRAPH-6848}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:420: UserWarning: Glyph 39564 (\N{CJK UNIFIED IDEOGRAPH-9A8C}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:420: UserWarning: Glyph 25910 (\N{CJK UNIFIED IDEOGRAPH-6536}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:420: UserWarning: Glyph 65289 (\N{FULLWIDTH RIGHT PARENTHESIS}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:420: UserWarning: Glyph 20960 (\N{CJK UNIFIED IDEOGRAPH-51E0}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:420: UserWarning: Glyph 20309 (\N{CJK UNIFIED IDEOGRAPH-4F55}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:420: UserWarning: Glyph 31934 (\N{CJK UNIFIED IDEOGRAPH-7CBE}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:420: UserWarning: Glyph 21270 (\N{CJK UNIFIED IDEOGRAPH-5316}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:420: UserWarning: Glyph 24178 (\N{CJK UNIFIED IDEOGRAPH-5E72}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:420: UserWarning: Glyph 20928 (\N{CJK UNIFIED IDEOGRAPH-51C0}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:420: UserWarning: Glyph 21021 (\N{CJK UNIFIED IDEOGRAPH-521D}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:420: UserWarning: Glyph 20540 (\N{CJK UNIFIED IDEOGRAPH-503C}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:420: UserWarning: Glyph 22522 (\N{CJK UNIFIED IDEOGRAPH-57FA}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:420: UserWarning: Glyph 20934 (\N{CJK UNIFIED IDEOGRAPH-51C6}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:420: UserWarning: Glyph 26410 (\N{CJK UNIFIED IDEOGRAPH-672A}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:420: UserWarning: Glyph 37325 (\N{CJK UNIFIED IDEOGRAPH-91CD}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:420: UserWarning: Glyph 25512 (\N{CJK UNIFIED IDEOGRAPH-63A8}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:420: UserWarning: Glyph 20063 (\N{CJK UNIFIED IDEOGRAPH-4E5F}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:420: UserWarning: Glyph 36864 (\N{CJK UNIFIED IDEOGRAPH-9000}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:420: UserWarning: Glyph 36974 (\N{CJK UNIFIED IDEOGRAPH-906E}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:420: UserWarning: Glyph 25377 (\N{CJK UNIFIED IDEOGRAPH-6321}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:420: UserWarning: Glyph 22122 (\N{CJK UNIFIED IDEOGRAPH-566A}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:420: UserWarning: Glyph 22768 (\N{CJK UNIFIED IDEOGRAPH-58F0}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:420: UserWarning: Glyph 27169 (\N{CJK UNIFIED IDEOGRAPH-6A21}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:420: UserWarning: Glyph 31946 (\N{CJK UNIFIED IDEOGRAPH-7CCA}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:420: UserWarning: Glyph 38477 (\N{CJK UNIFIED IDEOGRAPH-964D}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:420: UserWarning: Glyph 37319 (\N{CJK UNIFIED IDEOGRAPH-91C7}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:420: UserWarning: Glyph 26679 (\N{CJK UNIFIED IDEOGRAPH-6837}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:420: UserWarning: Glyph 28966 (\N{CJK UNIFIED IDEOGRAPH-7126}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:420: UserWarning: Glyph 36317 (\N{CJK UNIFIED IDEOGRAPH-8DDD}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:420: UserWarning: Glyph 31639 (\N{CJK UNIFIED IDEOGRAPH-7B97}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:420: UserWarning: Glyph 38169 (\N{CJK UNIFIED IDEOGRAPH-9519}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:420: UserWarning: Glyph 20027 (\N{CJK UNIFIED IDEOGRAPH-4E3B}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:420: UserWarning: Glyph 28857 (\N{CJK UNIFIED IDEOGRAPH-70B9}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:420: UserWarning: Glyph 25104 (\N{CJK UNIFIED IDEOGRAPH-6210}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:420: UserWarning: Glyph 21151 (\N{CJK UNIFIED IDEOGRAPH-529F}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:420: UserWarning: Glyph 29575 (\N{CJK UNIFIED IDEOGRAPH-7387}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:421: UserWarning: Glyph 20301 (\N{CJK UNIFIED IDEOGRAPH-4F4D}) missing from font(s) DejaVu Sans.
+  fig.savefig(OUT / "degraded_curves.png", dpi=130)
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:421: UserWarning: Glyph 32622 (\N{CJK UNIFIED IDEOGRAPH-7F6E}) missing from font(s) DejaVu Sans.
+  fig.savefig(OUT / "degraded_curves.png", dpi=130)
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:421: UserWarning: Glyph 35823 (\N{CJK UNIFIED IDEOGRAPH-8BEF}) missing from font(s) DejaVu Sans.
+  fig.savefig(OUT / "degraded_curves.png", dpi=130)
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:421: UserWarning: Glyph 24046 (\N{CJK UNIFIED IDEOGRAPH-5DEE}) missing from font(s) DejaVu Sans.
+  fig.savefig(OUT / "degraded_curves.png", dpi=130)
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:421: UserWarning: Glyph 20013 (\N{CJK UNIFIED IDEOGRAPH-4E2D}) missing from font(s) DejaVu Sans.
+  fig.savefig(OUT / "degraded_curves.png", dpi=130)
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:421: UserWarning: Glyph 22351 (\N{CJK UNIFIED IDEOGRAPH-574F}) missing from font(s) DejaVu Sans.
+  fig.savefig(OUT / "degraded_curves.png", dpi=130)
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:421: UserWarning: Glyph 26465 (\N{CJK UNIFIED IDEOGRAPH-6761}) missing from font(s) DejaVu Sans.
+  fig.savefig(OUT / "degraded_curves.png", dpi=130)
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:421: UserWarning: Glyph 20214 (\N{CJK UNIFIED IDEOGRAPH-4EF6}) missing from font(s) DejaVu Sans.
+  fig.savefig(OUT / "degraded_curves.png", dpi=130)
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:421: UserWarning: Glyph 19979 (\N{CJK UNIFIED IDEOGRAPH-4E0B}) missing from font(s) DejaVu Sans.
+  fig.savefig(OUT / "degraded_curves.png", dpi=130)
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:421: UserWarning: Glyph 19977 (\N{CJK UNIFIED IDEOGRAPH-4E09}) missing from font(s) DejaVu Sans.
+  fig.savefig(OUT / "degraded_curves.png", dpi=130)
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:421: UserWarning: Glyph 37197 (\N{CJK UNIFIED IDEOGRAPH-914D}) missing from font(s) DejaVu Sans.
+  fig.savefig(OUT / "degraded_curves.png", dpi=130)
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:421: UserWarning: Glyph 65306 (\N{FULLWIDTH COLON}) missing from font(s) DejaVu Sans.
+  fig.savefig(OUT / "degraded_curves.png", dpi=130)
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:421: UserWarning: Glyph 65288 (\N{FULLWIDTH LEFT PARENTHESIS}) missing from font(s) DejaVu Sans.
+  fig.savefig(OUT / "degraded_curves.png", dpi=130)
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:421: UserWarning: Glyph 34394 (\N{CJK UNIFIED IDEOGRAPH-865A}) missing from font(s) DejaVu Sans.
+  fig.savefig(OUT / "degraded_curves.png", dpi=130)
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:421: UserWarning: Glyph 32447 (\N{CJK UNIFIED IDEOGRAPH-7EBF}) missing from font(s) DejaVu Sans.
+  fig.savefig(OUT / "degraded_curves.png", dpi=130)
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:421: UserWarning: Glyph 20026 (\N{CJK UNIFIED IDEOGRAPH-4E3A}) missing from font(s) DejaVu Sans.
+  fig.savefig(OUT / "degraded_curves.png", dpi=130)
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:421: UserWarning: Glyph 25552 (\N{CJK UNIFIED IDEOGRAPH-63D0}) missing from font(s) DejaVu Sans.
+  fig.savefig(OUT / "degraded_curves.png", dpi=130)
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:421: UserWarning: Glyph 26696 (\N{CJK UNIFIED IDEOGRAPH-6848}) missing from font(s) DejaVu Sans.
+  fig.savefig(OUT / "degraded_curves.png", dpi=130)
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:421: UserWarning: Glyph 39564 (\N{CJK UNIFIED IDEOGRAPH-9A8C}) missing from font(s) DejaVu Sans.
+  fig.savefig(OUT / "degraded_curves.png", dpi=130)
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:421: UserWarning: Glyph 25910 (\N{CJK UNIFIED IDEOGRAPH-6536}) missing from font(s) DejaVu Sans.
+  fig.savefig(OUT / "degraded_curves.png", dpi=130)
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:421: UserWarning: Glyph 65289 (\N{FULLWIDTH RIGHT PARENTHESIS}) missing from font(s) DejaVu Sans.
+  fig.savefig(OUT / "degraded_curves.png", dpi=130)
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:421: UserWarning: Glyph 20960 (\N{CJK UNIFIED IDEOGRAPH-51E0}) missing from font(s) DejaVu Sans.
+  fig.savefig(OUT / "degraded_curves.png", dpi=130)
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:421: UserWarning: Glyph 20309 (\N{CJK UNIFIED IDEOGRAPH-4F55}) missing from font(s) DejaVu Sans.
+  fig.savefig(OUT / "degraded_curves.png", dpi=130)
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:421: UserWarning: Glyph 31934 (\N{CJK UNIFIED IDEOGRAPH-7CBE}) missing from font(s) DejaVu Sans.
+  fig.savefig(OUT / "degraded_curves.png", dpi=130)
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:421: UserWarning: Glyph 21270 (\N{CJK UNIFIED IDEOGRAPH-5316}) missing from font(s) DejaVu Sans.
+  fig.savefig(OUT / "degraded_curves.png", dpi=130)
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:421: UserWarning: Glyph 24178 (\N{CJK UNIFIED IDEOGRAPH-5E72}) missing from font(s) DejaVu Sans.
+  fig.savefig(OUT / "degraded_curves.png", dpi=130)
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:421: UserWarning: Glyph 20928 (\N{CJK UNIFIED IDEOGRAPH-51C0}) missing from font(s) DejaVu Sans.
+  fig.savefig(OUT / "degraded_curves.png", dpi=130)
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:421: UserWarning: Glyph 21021 (\N{CJK UNIFIED IDEOGRAPH-521D}) missing from font(s) DejaVu Sans.
+  fig.savefig(OUT / "degraded_curves.png", dpi=130)
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:421: UserWarning: Glyph 20540 (\N{CJK UNIFIED IDEOGRAPH-503C}) missing from font(s) DejaVu Sans.
+  fig.savefig(OUT / "degraded_curves.png", dpi=130)
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:421: UserWarning: Glyph 22522 (\N{CJK UNIFIED IDEOGRAPH-57FA}) missing from font(s) DejaVu Sans.
+  fig.savefig(OUT / "degraded_curves.png", dpi=130)
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:421: UserWarning: Glyph 20934 (\N{CJK UNIFIED IDEOGRAPH-51C6}) missing from font(s) DejaVu Sans.
+  fig.savefig(OUT / "degraded_curves.png", dpi=130)
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:421: UserWarning: Glyph 26410 (\N{CJK UNIFIED IDEOGRAPH-672A}) missing from font(s) DejaVu Sans.
+  fig.savefig(OUT / "degraded_curves.png", dpi=130)
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:421: UserWarning: Glyph 37325 (\N{CJK UNIFIED IDEOGRAPH-91CD}) missing from font(s) DejaVu Sans.
+  fig.savefig(OUT / "degraded_curves.png", dpi=130)
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:421: UserWarning: Glyph 25512 (\N{CJK UNIFIED IDEOGRAPH-63A8}) missing from font(s) DejaVu Sans.
+  fig.savefig(OUT / "degraded_curves.png", dpi=130)
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:421: UserWarning: Glyph 20063 (\N{CJK UNIFIED IDEOGRAPH-4E5F}) missing from font(s) DejaVu Sans.
+  fig.savefig(OUT / "degraded_curves.png", dpi=130)
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:421: UserWarning: Glyph 36864 (\N{CJK UNIFIED IDEOGRAPH-9000}) missing from font(s) DejaVu Sans.
+  fig.savefig(OUT / "degraded_curves.png", dpi=130)
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:421: UserWarning: Glyph 36974 (\N{CJK UNIFIED IDEOGRAPH-906E}) missing from font(s) DejaVu Sans.
+  fig.savefig(OUT / "degraded_curves.png", dpi=130)
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:421: UserWarning: Glyph 25377 (\N{CJK UNIFIED IDEOGRAPH-6321}) missing from font(s) DejaVu Sans.
+  fig.savefig(OUT / "degraded_curves.png", dpi=130)
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:421: UserWarning: Glyph 22122 (\N{CJK UNIFIED IDEOGRAPH-566A}) missing from font(s) DejaVu Sans.
+  fig.savefig(OUT / "degraded_curves.png", dpi=130)
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:421: UserWarning: Glyph 22768 (\N{CJK UNIFIED IDEOGRAPH-58F0}) missing from font(s) DejaVu Sans.
+  fig.savefig(OUT / "degraded_curves.png", dpi=130)
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:421: UserWarning: Glyph 27169 (\N{CJK UNIFIED IDEOGRAPH-6A21}) missing from font(s) DejaVu Sans.
+  fig.savefig(OUT / "degraded_curves.png", dpi=130)
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:421: UserWarning: Glyph 31946 (\N{CJK UNIFIED IDEOGRAPH-7CCA}) missing from font(s) DejaVu Sans.
+  fig.savefig(OUT / "degraded_curves.png", dpi=130)
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:421: UserWarning: Glyph 38477 (\N{CJK UNIFIED IDEOGRAPH-964D}) missing from font(s) DejaVu Sans.
+  fig.savefig(OUT / "degraded_curves.png", dpi=130)
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:421: UserWarning: Glyph 37319 (\N{CJK UNIFIED IDEOGRAPH-91C7}) missing from font(s) DejaVu Sans.
+  fig.savefig(OUT / "degraded_curves.png", dpi=130)
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:421: UserWarning: Glyph 26679 (\N{CJK UNIFIED IDEOGRAPH-6837}) missing from font(s) DejaVu Sans.
+  fig.savefig(OUT / "degraded_curves.png", dpi=130)
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:421: UserWarning: Glyph 28966 (\N{CJK UNIFIED IDEOGRAPH-7126}) missing from font(s) DejaVu Sans.
+  fig.savefig(OUT / "degraded_curves.png", dpi=130)
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:421: UserWarning: Glyph 36317 (\N{CJK UNIFIED IDEOGRAPH-8DDD}) missing from font(s) DejaVu Sans.
+  fig.savefig(OUT / "degraded_curves.png", dpi=130)
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:421: UserWarning: Glyph 31639 (\N{CJK UNIFIED IDEOGRAPH-7B97}) missing from font(s) DejaVu Sans.
+  fig.savefig(OUT / "degraded_curves.png", dpi=130)
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:421: UserWarning: Glyph 38169 (\N{CJK UNIFIED IDEOGRAPH-9519}) missing from font(s) DejaVu Sans.
+  fig.savefig(OUT / "degraded_curves.png", dpi=130)
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:421: UserWarning: Glyph 20027 (\N{CJK UNIFIED IDEOGRAPH-4E3B}) missing from font(s) DejaVu Sans.
+  fig.savefig(OUT / "degraded_curves.png", dpi=130)
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:421: UserWarning: Glyph 28857 (\N{CJK UNIFIED IDEOGRAPH-70B9}) missing from font(s) DejaVu Sans.
+  fig.savefig(OUT / "degraded_curves.png", dpi=130)
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:421: UserWarning: Glyph 25104 (\N{CJK UNIFIED IDEOGRAPH-6210}) missing from font(s) DejaVu Sans.
+  fig.savefig(OUT / "degraded_curves.png", dpi=130)
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:421: UserWarning: Glyph 21151 (\N{CJK UNIFIED IDEOGRAPH-529F}) missing from font(s) DejaVu Sans.
+  fig.savefig(OUT / "degraded_curves.png", dpi=130)
+\\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\reconstruct\run_degraded_three_way.py:421: UserWarning: Glyph 29575 (\N{CJK UNIFIED IDEOGRAPH-7387}) missing from font(s) DejaVu Sans.
+  fig.savefig(OUT / "degraded_curves.png", dpi=130)
+曲线图已保存
+完成，耗时 348s → \\wsl.localhost\Ubuntu-26.04\home\ly17727\projects\PlanLiYe\experiments\outputs\degraded
+DONE rc=0 Fri Nov 20 10:30:43     2026
