@@ -7,6 +7,11 @@ experiments/outputs/b2_data/
 experiments/outputs/b2_degraded_data/
 experiments/outputs/wapr_scenes*/
 experiments/outputs/w3_kaggle/
+experiments/outputs_route_a/b2_v6_data/
+experiments/outputs_route_a/local_check/
+experiments/outputs_route_a/overnight.log
+experiments/outputs_route_a/stage2_vos/v5/
+experiments/outputs_route_a/stage2_vos/v6/
 experiments/scratch/
 experiments/kaggle_upload/*.tar.gz
 *.kaggle-partial*

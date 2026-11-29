@@ -1,0 +1,11 @@
+{
+  "method": "FoundationPose ref-view-derived mesh, per-frame register (resumable)",
+  "mesh_mode": "refviews",
+  "mesh_file": "/content/b2_work/ref_views/ob_0000001/model/model.obj",
+  "n_frames": 100,
+  "n_ok": 100,
+  "n_cached": 0,
+  "n_fresh": 100,
+  "peak_vram_GiB": 2.43,
+  "est_refine_iter": 5
+}

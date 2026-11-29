@@ -1,0 +1,8 @@
+{
+  "seq": "seq_03",
+  "n_frames": 100,
+  "valid_vis_frames": 100,
+  "min_mask_px": 133,
+  "max_mask_px": 358,
+  "renderer": "pyrender"
+}

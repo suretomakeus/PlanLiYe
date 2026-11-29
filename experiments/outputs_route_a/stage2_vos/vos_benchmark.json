@@ -1,0 +1,96 @@
+{
+  "v6": {
+    "clean": {
+      "dataset": "v6",
+      "condition": "clean",
+      "n_views_total": 1200,
+      "legacy_bgsub": {
+        "mean_iou": 0.8829,
+        "mean_dice": 0.9375,
+        "valid_frames": 1200,
+        "valid_rate_pct": 100.0
+      },
+      "sam2_vos": {
+        "mean_iou": 0.6984,
+        "mean_dice": 0.8212,
+        "valid_frames": 1200,
+        "valid_rate_pct": 100.0
+      },
+      "seconds": 237.3
+    },
+    "noise20": {
+      "dataset": "v6",
+      "condition": "noise20",
+      "n_views_total": 1200,
+      "legacy_bgsub": {
+        "mean_iou": 0.0038,
+        "mean_dice": 0.0076,
+        "valid_frames": 0,
+        "valid_rate_pct": 0.0
+      },
+      "sam2_vos": {
+        "mean_iou": 0.7236,
+        "mean_dice": 0.8392,
+        "valid_frames": 1200,
+        "valid_rate_pct": 100.0
+      },
+      "seconds": 250.0
+    },
+    "blur5": {
+      "dataset": "v6",
+      "condition": "blur5",
+      "n_views_total": 1200,
+      "legacy_bgsub": {
+        "mean_iou": 0.0,
+        "mean_dice": 0.0,
+        "valid_frames": 0,
+        "valid_rate_pct": 0.0
+      },
+      "sam2_vos": {
+        "mean_iou": 0.5082,
+        "mean_dice": 0.6729,
+        "valid_frames": 1200,
+        "valid_rate_pct": 100.0
+      },
+      "seconds": 245.2
+    },
+    "occlude40": {
+      "dataset": "v6",
+      "condition": "occlude40",
+      "n_views_total": 1200,
+      "legacy_bgsub": {
+        "mean_iou": 0.0721,
+        "mean_dice": 0.1344,
+        "valid_frames": 0,
+        "valid_rate_pct": 0.0
+      },
+      "sam2_vos": {
+        "mean_iou": 0.7019,
+        "mean_dice": 0.8238,
+        "valid_frames": 1200,
+        "valid_rate_pct": 100.0
+      },
+      "seconds": 258.9
+    }
+  },
+  "v5": {
+    "noise20": {
+      "dataset": "v5",
+      "condition": "noise20",
+      "n_views_total": 1200,
+      "legacy_bgsub": {
+        "mean_iou": 0.0033,
+        "mean_dice": 0.0066,
+        "valid_frames": 0,
+        "valid_rate_pct": 0.0
+      },
+      "sam2_vos": {
+        "mean_iou": 0.6246,
+        "mean_dice": 0.7671,
+        "valid_frames": 1200,
+        "valid_rate_pct": 100.0
+      },
+      "seconds": 250.4
+    }
+  }
+}

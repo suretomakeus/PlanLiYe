@@ -1,0 +1,11 @@
+{
+  "res": [
+    320,
+    240
+  ],
+  "f": 207.84609690826528,
+  "fov": 60,
+  "depth_unit": "m",
+  "depth_invalid_value": 20.0,
+  "renderer": "pyrender"
+}

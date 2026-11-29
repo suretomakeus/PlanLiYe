@@ -1,0 +1,194 @@
+{
+  "seq_00": {
+    "spec": {
+      "seq": "seq_00",
+      "split": "val",
+      "task": "arc",
+      "skill": "expert",
+      "seed": 2000
+    },
+    "path_length_cm": 41.02407238088066,
+    "span_3d_cm": 34.79223633641121,
+    "span_x_cm": 32.38177613986319,
+    "span_y_cm": 12.557901330732413,
+    "span_z_cm": 2.0541172030992954,
+    "jerk_rms_cm_s3": 65.52509462572858,
+    "turn_mean_deg": 1.2614349432196876,
+    "speed_mean_cm_s": 12.431537085115355,
+    "axis_sweep_deg": 102.0,
+    "u_range": [
+      46.2,
+      284.4
+    ],
+    "v_range": [
+      61.4,
+      119.9
+    ],
+    "z_cam_range_m": [
+      0.321,
+      0.509
+    ],
+    "min_world_z_m": 0.0677,
+    "max_axis_step_deg": 2.93
+  },
+  "seq_01": {
+    "spec": {
+      "seq": "seq_01",
+      "split": "val",
+      "task": "fig8",
+      "skill": "expert",
+      "seed": 2001
+    },
+    "path_length_cm": 66.48311872177459,
+    "span_3d_cm": 28.752338655934548,
+    "span_x_cm": 21.958675085860964,
+    "span_y_cm": 15.751350317603148,
+    "span_z_cm": 9.818784539406103,
+    "jerk_rms_cm_s3": 581.3126790662901,
+    "turn_mean_deg": 4.66051550969033,
+    "speed_mean_cm_s": 20.146399612658964,
+    "axis_sweep_deg": 80.7,
+    "u_range": [
+      80.7,
+      239.3
+    ],
+    "v_range": [
+      55.6,
+      146.6
+    ],
+    "z_cam_range_m": [
+      0.3,
+      0.454
+    ],
+    "min_world_z_m": 0.0412,
+    "max_axis_step_deg": 4.97
+  },
+  "seq_02": {
+    "spec": {
+      "seq": "seq_02",
+      "split": "train",
+      "task": "depth_line",
+      "skill": "expert",
+      "seed": 2002
+    },
+    "path_length_cm": 40.991432359865435,
+    "span_3d_cm": 35.959446958634025,
+    "span_x_cm": 31.826122778948335,
+    "span_y_cm": 11.959136538621035,
+    "span_z_cm": 11.711481019953832,
+    "jerk_rms_cm_s3": 65.20473423293802,
+    "turn_mean_deg": 1.2319345775832842,
+    "speed_mean_cm_s": 12.421646169656194,
+    "axis_sweep_deg": 100.9,
+    "u_range": [
+      46.2,
+      268.9
+    ],
+    "v_range": [
+      36.8,
+      125.3
+    ],
+    "z_cam_range_m": [
+      0.343,
+      0.534
+    ],
+    "min_world_z_m": 0.03,
+    "max_axis_step_deg": 2.63
+  },
+  "seq_03": {
+    "spec": {
+      "seq": "seq_03",
+      "split": "val",
+      "task": "arc",
+      "skill": "novice",
+      "seed": 2003
+    },
+    "path_length_cm": 50.24263435758553,
+    "span_3d_cm": 35.26417919266978,
+    "span_x_cm": 32.3817761405172,
+    "span_y_cm": 13.38243308221167,
+    "span_z_cm": 3.9866518431237026,
+    "jerk_rms_cm_s3": 6304.660149945263,
+    "turn_mean_deg": 20.936421164788744,
+    "speed_mean_cm_s": 15.225040714419862,
+    "axis_sweep_deg": 102.0,
+    "u_range": [
+      46.2,
+      284.4
+    ],
+    "v_range": [
+      56.0,
+      120.7
+    ],
+    "z_cam_range_m": [
+      0.321,
+      0.533
+    ],
+    "min_world_z_m": 0.0495,
+    "max_axis_step_deg": 4.96
+  },
+  "seq_04": {
+    "spec": {
+      "seq": "seq_04",
+      "split": "val",
+      "task": "fig8",
+      "skill": "novice",
+      "seed": 2004
+    },
+    "path_length_cm": 77.25256914283983,
+    "span_3d_cm": 31.046272076769338,
+    "span_x_cm": 22.936370023118712,
+    "span_y_cm": 17.202142223727794,
+    "span_z_cm": 11.911349333388316,
+    "jerk_rms_cm_s3": 6149.751432550868,
+    "turn_mean_deg": 14.195340118888272,
+    "speed_mean_cm_s": 23.40986943722419,
+    "axis_sweep_deg": 84.8,
+    "u_range": [
+      78.6,
+      242.8
+    ],
+    "v_range": [
+      44.0,
+      146.0
+    ],
+    "z_cam_range_m": [
+      0.299,
+      0.464
+    ],
+    "min_world_z_m": 0.0369,
+    "max_axis_step_deg": 5.03
+  },
+  "seq_05": {
+    "spec": {
+      "seq": "seq_05",
+      "split": "train",
+      "task": "depth_line",
+      "skill": "novice",
+      "seed": 2005
+    },
+    "path_length_cm": 50.806377576617834,
+    "span_3d_cm": 36.049569142838365,
+    "span_x_cm": 31.8261227751981,
+    "span_y_cm": 12.166036492757513,
+    "span_z_cm": 11.775266474232893,
+    "jerk_rms_cm_s3": 5569.850053792661,
+    "turn_mean_deg": 19.506144699790944,
+    "speed_mean_cm_s": 15.395871992914495,
+    "axis_sweep_deg": 100.9,
+    "u_range": [
+      46.2,
+      268.9
+    ],
+    "v_range": [
+      36.6,
+      126.0
+    ],
+    "z_cam_range_m": [
+      0.343,
+      0.552
+    ],
+    "min_world_z_m": 0.0257,
+    "max_axis_step_deg": 3.93
+  }
+}
