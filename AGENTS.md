@@ -30,12 +30,26 @@ notes/                    文档
 
 ## 硬规则
 
-- Python 一律在 WSL 内跑，PowerShell 里 conda 会炸：
+- Python 在 WSL 内跑（conda genesis），PowerShell 里 conda 会炸：
   `wsl -d Ubuntu-26.04 -- bash -lc "source ~/miniconda3/etc/profile.d/conda.sh && conda activate genesis && cd ~/projects/PlanLiYe/experiments/reconstruct && python xxx.py"`
+  **例外**：WorkBuddy / Windows 沙箱里 `wsl.exe` 被禁用，改走 UNC 路径
+  `//wsl.localhost/Ubuntu-26.04/home/ly17727/projects/PlanLiYe` + Windows Python（pip 装依赖）。
+  详见 `README.md` 第 4 节。
 - 移植已验证代码 = **复制粘贴**，禁止凭记忆重写（2026-10-27 的 bug 就是这么来的）
 - 未实际运行验证的结论不得写成「成功」；一律标注 已验证 / 推测 / 待验证
 - 改动 `experiments/dataset_*/` 或删除文件前，先说明风险并等确认
 - 改代码前先说计划：改哪个文件、为什么、怎么验证
+
+## Git 工作节奏（2026-11-29 用户定，换机器 / 换 AI 都按这个来）
+
+私有仓库 `https://github.com/suretomakeus/PlanLiYe.git`，分支 `main`。仓库是**唯一真相来源**。
+
+- **开工 `git pull`**；收工 `git add -A` → `git commit` → `git push`。
+- **小步提交**：每完成一个小功能 / 过一次回归就提交一次，提交信息写清「改了什么、为什么」，别攒一大坨。
+- 新 AI 接手先跑 `git log -n 5` 和 `git diff`，就知道前任改到哪一步。
+- 改崩了用 `git restore .` 或 `git reset` 回退，**不要重跑实验**。
+- 敏感信息（`.env`、`*.pem`、API Key、`kaggle.json`）一律不入库；大体积可再生数据见 `.gitignore`。
+- 换机器按 `HANDOFF.md` 第 11 节重建大目录，B2 位姿已归档锁定，不用重新推理。
 
 ## 协作偏好
 
@@ -47,5 +61,5 @@ notes/                    文档
 
 1. `notes/setup.md` 追加当日节：日期 + 实现 + 实测 + 结论 + 坑
 2. `notes/STATUS.md` 更新：已验证数字 / 待办勾选 / 文件地图
-3. `git add -A && git commit` + `git tag -a v0.x-<里程碑>`
+3. 小步 `git add -A && git commit`（里程碑可加 `git tag -a v0.x-<里程碑>`），**收工 `git push`**
 4. 回归：跑 `experiments/reconstruct/check_v4.sh`，v4 数字必须仍是 0.78cm / 0.97°

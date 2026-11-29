@@ -12,4 +12,24 @@ experiments/kaggle_upload/*.tar.gz
 *.kaggle-partial*
 
 # 说明：experiments/kaggle_upload/ 与 kaggle_kernel_push/ 里的小脚本、metadata
-# 必须进版本库（配置锁要求三处 runner 同 md5），只有 tar.gz 打包数据被忽略。
+# 必须进版本库（配置锁要求三处 runner 同 md5），只有 tar.gz 被忽略。
+
+# 依赖 / 构建产物：别让 AI 把几万个小文件读进上下文
+.venv/
+venv/
+env/
+node_modules/
+dist/
+build/
+*.egg-info/
+*.whl
+
+# 敏感信息：绝不入库（私有仓库也一样）
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+kaggle.json
+*.token
+*_secret*

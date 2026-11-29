@@ -41,9 +41,10 @@
 > - `notes/requirements_alignment.md` = 提案要求与口径判定（有冲突以 `PlanLiYe.docx` 为准，其次正式提案）
 > - `experiments/kaggle_kernel/b2_config.lock.json` = Kaggle 配置与复用契约
 >
-> **过期快照，别当现状读**：`README.md`（写"B2 即将开跑"）、`AGENTS.md`、
-> `notes/STATUS.md` 的头部「一句话状态」、`C:\Users\17727\.opencode\plan\HANDOFF.md`（已改为指针）。
-> 这些是 11-19 中间态，历史价值有，进度价值无。
+> **别当现状读的过期部分**：`notes/STATUS.md` 头部「一句话状态」、
+> `C:\Users\17727\.opencode\plan\HANDOFF.md`（已改为指针）—— 这两处是 11-19 中间态。
+> `README.md` 已于 11-29 更新为**接手首页**（状态 / 目录 / 怎么跑 / Git 节奏），
+> `AGENTS.md` 已补 Git 工作节奏；两者规则有效，**进度仍以本文件为准**。
 
 ---
 
@@ -411,7 +412,8 @@ python experiments/reconstruct/run_degraded_three_way.py --report-only
 | `notes/concepts.md` | 术语对照（大白话） |
 | `notes/setup.md` | 环境搭建 + 按日期实现日志 |
 | `notes/archive/` | 已归档的 session 对话导出、`experiment.text`、无效 v3 产物 |
-| `README.md` / `AGENTS.md` | **过期快照**（11-19 中间态），文件地图和硬规则仍可参考，进度别信 |
+| `README.md` | **接手首页**（11-29 更新）：状态 / 目录 / 怎么跑 / Git 节奏 |
+| `AGENTS.md` | AI 协作规则 + Git 工作节奏（进度仍以 `HANDOFF.md` 为准） |
 | `docs/explainer.html` | 面向新手的图文交互讲解 |
 | `experiments/reconstruct/` | `prepare_b2_data.py`、`run_b2_foundationpose.py`、`report_b2.py`、<br>`finalize_b2.py`、`run_m_refine.py`、`report_m.py`、<br>`run_degraded_three_way.py`、`degrade.py`、`evaluate_baseline.py`、`benchmark_robust.py` |
 | `experiments/kaggle_kernel/` | `run_b2.py`、`run_all_b2.sh`、`watch_b2.py`、`check_b2_preflight.py`、<br>`download_b2_poses.py`、两个 metadata json、**`b2_config.lock.json`** |
@@ -461,6 +463,12 @@ python experiments/reconstruct/run_degraded_three_way.py --report-only
 这些是给 Kaggle 上传用的中间包，**不是结论**。B2 位姿已归档锁定，换机器不需要重新推理。
 注意 `experiments/kaggle_upload/` 和 `kaggle_kernel_push/` 里的小脚本、metadata 仍在版本库里
 （配置锁要求三份 runner 同 md5），只有 tar.gz 被忽略。
+
+**Git 工作节奏**（2026-11-29 用户定，细则见 `README.md` 第 5 节 / `AGENTS.md`）：
+开工 `git pull`，收工 `git add -A` → `git commit` → `git push`；
+每完成一个小功能 / 过一次回归就提交一次，别攒一大坨；
+新 AI 接手先看 `git log -n 5` 和 `git diff`，仓库是唯一真相来源；
+敏感信息一律不入库，改崩了用 `git restore .` / `git reset` 回退，不要重跑实验。
 
 **接手纪律不变**：一切按 `PlanLiYe.docx`（逐字全文在 1.1 节）；先读本文件，再看 STATUS；
 M 的口径更正见第 3 节，别写成「M 更鲁棒」；现在没有必须跑的实验。
