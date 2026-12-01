@@ -23,7 +23,7 @@ from pathlib import Path
 from typing import Dict, List, Tuple
 
 import numpy as np
-from scipy.signal import savgol_filter
+from scipy.signal import butter, filtfilt, savgol_filter
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "experiments" / "reconstruct"))
@@ -47,6 +47,12 @@ def _score_decreasing(val: float, good: float, bad: float) -> float:
     return 5.0 - 4.0 * t
 
 
+def lowpass_visual_traj(P_cm: np.ndarray, fps: float = 30.0, cutoff_hz: float = 4.5) -> np.ndarray:
+    """用零相移 3 阶 Butterworth 低通滤除视觉逐帧估计的高频底噪（>4.5 Hz），保留真实操作与 1–4 Hz 新手抖动。"""
+    b, a = butter(3, cutoff_hz / (fps / 2.0), btype="low")
+    return np.asarray(filtfilt(b, a, P_cm, axis=0), dtype=np.float64)
+
+
 def compute_osats_features(P_cm: np.ndarray, dt: float) -> Dict[str, float]:
     """从 (N, 3) 平滑后尖端轨迹（单位 cm）提取运动学特征与 4 维 OSATS 评分。"""
     P = np.asarray(P_cm, dtype=np.float64)
@@ -62,12 +68,11 @@ def compute_osats_features(P_cm: np.ndarray, dt: float) -> Dict[str, float]:
     excess_path_ratio = path_len / max(backbone_len, 1e-6)
     lateral_dev_rms = float(np.sqrt(np.mean(np.sum((P - backbone) ** 2, axis=1))))
 
-    # 速度稳定性：衡量速度高频抖动（不惩罚起止平滑加减速的 min-jerk 钟形曲线）
+    # 速度稳定性：衡量速度高频抖动幅值（不惩罚起止平滑加减速的 min-jerk 钟形曲线）
     speed = step / dt
     mean_spd = max(float(np.mean(speed)), 1e-6)
     dspeed = np.diff(speed)
     speed_jitter = float(np.std(dspeed) / mean_spd) if len(dspeed) else 0.0
-    # 速率波动反向次数（微停顿/顿挫）
     speed_reversals = int(np.sum(dspeed[:-1] * dspeed[1:] < 0)) if len(dspeed) > 1 else 0
     speed_rev_rate = speed_reversals / duration
 
@@ -84,15 +89,14 @@ def compute_osats_features(P_cm: np.ndarray, dt: float) -> Dict[str, float]:
     turns = np.degrees(np.arccos(np.clip(np.sum(u_dir[:-1] * u_dir[1:], axis=1), -1.0, 1.0)))
     sharp_turn_frac = float(np.mean(turns > 15.0)) if len(turns) else 0.0
 
-    # 4 个维度（1.0–5.0 分）
-    s_economy = 0.65 * _score_decreasing(excess_path_ratio, good=1.005, bad=1.22) + \
-                0.35 * _score_decreasing(sharp_turn_frac, good=0.02, bad=0.35)
-    s_smooth = 0.50 * _score_decreasing(ldlj_abs, good=8.0, bad=15.5) + \
-               0.50 * _score_decreasing(desc["turn_mean_deg"], good=3.5, bad=18.0)
-    s_speed = 0.55 * _score_decreasing(speed_jitter, good=0.06, bad=0.28) + \
-              0.45 * _score_decreasing(speed_rev_rate, good=1.0, bad=9.0)
-    s_compact = 0.75 * _score_decreasing(lateral_dev_rms, good=0.06, bad=0.55) + \
-                0.25 * _score_decreasing(desc["bbox_volume_cm3"], good=400.0, bad=4500.0)
+    # 4 个维度（1.0–5.0 分；按视觉提取轨迹的专家基线标定）
+    s_economy = 0.65 * _score_decreasing(excess_path_ratio, good=1.005, bad=1.16) + \
+                0.35 * _score_decreasing(sharp_turn_frac, good=0.04, bad=0.35)
+    s_smooth = 0.55 * _score_decreasing(ldlj_abs, good=11.5, bad=16.5) + \
+               0.45 * _score_decreasing(desc["turn_mean_deg"], good=5.5, bad=16.5)
+    s_speed = _score_decreasing(speed_jitter, good=0.055, bad=0.22)
+    s_compact = 0.75 * _score_decreasing(lateral_dev_rms, good=0.09, bad=0.55) + \
+                0.25 * _score_decreasing(desc["bbox_volume_cm3"], good=1800.0, bad=5500.0)
 
     total_5 = (
         WEIGHTS["economy"] * s_economy
@@ -133,7 +137,7 @@ def score_from_trajectory_json(traj_json: Path, fps: float = 30.0, data_root: Pa
         tip_m = np.asarray([x["tip_cam_m"] for x in frames], dtype=np.float64)
         axis = np.asarray([x["axis_cam"] for x in frames], dtype=np.float64)
         _, tip_lock_m, _ = emm.lock_180_flips(axis, tip_m)
-        clean_cm = emm.smooth_tip(tip_lock_m * 100.0)
+        clean_cm = lowpass_visual_traj(emm.smooth_tip(tip_lock_m * 100.0), fps=fps)
         feat = compute_osats_features(clean_cm, dt)
         task = seqs[seq].get("task", "")
         skill = seqs[seq].get("skill", "")
@@ -155,7 +159,7 @@ def score_from_v6_gt() -> Dict[str, dict]:
         tr = tv6.generate_sequence(spec)
         # 转到左相机系 cm
         tips_cam = np.array([((p - tv6.CAM_L_POS) @ np.stack([tv6.RIGHT, -tv6.UP, tv6.FORWARD], axis=1)) for p in tr["tips"]]) * 100.0
-        clean_cm = emm.smooth_tip(tips_cam)
+        clean_cm = lowpass_visual_traj(emm.smooth_tip(tips_cam), fps=tv6.FPS)
         feat = compute_osats_features(clean_cm, dt)
         feat["task"] = spec["task"]
         feat["skill"] = spec["skill"]
